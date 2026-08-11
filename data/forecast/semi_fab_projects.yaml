@@ -1,0 +1,82 @@
+# Semiconductor Fab Project Inventory for Korea (2024-2040)
+# Parameters for bottom-up SemiFab sector forecast.
+#
+# mw_avg:      Average electrical MW load (typical utilization factor)
+# online_year: Year the phase comes fully online (step function; partial ramp applied elsewhere)
+# province:    Province in the 17-province model
+# source:      Public announcement reference
+
+# Baseline (operational as of 2024) — embedded in sector_baseline_2024.csv (not listed here)
+
+projects:
+  - name: Samsung Pyeongtaek P4
+    province: 경기도
+    mw_avg: 1200
+    online_year: 2026
+    source: "Digitimes 2026-04-09; Seoul Economic Daily 2026-04-23"
+
+  - name: Samsung Pyeongtaek P5
+    province: 경기도
+    mw_avg: 1500
+    online_year: 2028
+    source: "Digitimes 2025-11-18; expected operations 2028"
+
+  - name: Yongin K-chip Samsung cluster Phase 1 (fab 1)
+    province: 경기도
+    mw_avg: 1500
+    online_year: 2030
+    source: "MOTIE Dec 2024 accelerated schedule; Bloomberg 2024-01-15"
+
+  - name: Yongin K-chip Samsung cluster Phase 2 (fabs 2-3)
+    province: 경기도
+    mw_avg: 3500
+    online_year: 2034
+    source: "Samsung Yongin 2nd phase projection"
+
+  - name: Yongin K-chip Samsung cluster Phase 3 (fabs 4-5)
+    province: 경기도
+    mw_avg: 3000
+    online_year: 2040
+    source: "Yongin cluster final phase"
+
+  - name: Yongin K-chip SK hynix Phase 1
+    province: 경기도
+    mw_avg: 1000
+    online_year: 2031
+    source: "SK hynix Yongin commitment (within $470B plan)"
+
+  - name: Yongin K-chip SK hynix Phase 2
+    province: 경기도
+    mw_avg: 1500
+    online_year: 2037
+    source: "SK hynix Yongin phase 2"
+
+  - name: SK hynix Icheon M16 expansion
+    province: 경기도
+    mw_avg: 600
+    online_year: 2026
+    source: "SK hynix M16 ongoing ramp"
+
+  - name: SK hynix Cheongju M15X
+    province: 충청북도
+    mw_avg: 600
+    online_year: 2025
+    source: "SK hynix M15X online 2025"
+
+  - name: SK hynix Cheongju M17 (planned)
+    province: 충청북도
+    mw_avg: 800
+    online_year: 2032
+    source: "SK hynix Cheongju M17 planned"
+
+  - name: Samsung Hwaseong expansion
+    province: 경기도
+    mw_avg: 600
+    online_year: 2027
+    source: "Samsung Hwaseong ongoing"
+
+  - name: Samsung Pyeongtaek P6 (planned long-term)
+    province: 경기도
+    mw_avg: 1500
+    online_year: 2036
+    source: "Speculative per Samsung long-term Pyeongtaek plan"

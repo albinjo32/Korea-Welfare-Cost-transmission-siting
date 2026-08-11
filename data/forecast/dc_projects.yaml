@@ -1,0 +1,47 @@
+# South Korea Data-Center Project Inventory (bottom-up) for the DC-sector demand forecast.
+# Compiled 2026-07 from public announcements (news, operator PR, MOTIE/KEPCO). Parallels
+# semi_fab_projects.yaml. Used for: (a) the near-term bottom-up FLOOR, (b) provincial allocation,
+# (c) validation of the scenario envelope. The national trajectory itself is set by DC_ENVELOPE_MW
+# in demand_forecast.py (baseline + tail to a cited envelope), because named projects cover only
+# ~1.5 GW of receiving capacity vs a 41.5 GW application pipeline.
+#
+# mw          = receiving/total facility capacity (수전용량) unless cap_type: IT
+# avg_load    = mw × load_factor (see DC_LOAD_FACTOR); applied in code, not here
+# online      = year facility (or major phase) energized
+# province    = 17-province model label
+#
+# PROVENANCE NOTES:
+#  - 2024 baseline DC electricity ≈ 5.0 TWh/yr ≈ 0.57 GW avg draw (MOTIE 11th BPSP via Cushman &
+#    Wakefield 2025); ~1.9 GW contracted (KDCC/KEEI 2026); 153–165 operating DCs. NOT the
+#    unverified "IEA 3.2 GW" (a direct read of the IEA Korea report found no DC figure).
+#  - MOTIE/KEPCO pipeline = 41,467 MW / 637 facilities by 2029, but these are grid-connection
+#    APPLICATIONS; KEPCO deemed only ~11.6% timely-buildable. 11th BPLE provisions 6.2 GW DC by 2038.
+#  - SMA (Seoul+Gyeonggi+Incheon) ≈ 86% of pipeline power; policy dispersal pushes megaprojects to
+#    Ulsan/Busan/Gangwon over time.
+
+projects:
+  - {name: Naver Gak Sejong,      operator: Naver,        province: 세종시,   mw: 270, cap_type: T,  online: 2029, status: operating_expanding, source: "ETNews 2025-10-28"}
+  - {name: Kakao Ansan,           operator: Kakao,        province: 경기도,   mw: 40,  cap_type: T,  online: 2024, status: operating,           source: "Kakao 2024"}
+  - {name: Kakao Namyangju,       operator: Kakao,        province: 경기도,   mw: 80,  cap_type: T,  online: 2028, status: planned,             source: "ETNews 2025-05-14; ~2x Ansan (uncertain)"}
+  - {name: Samsung SDS Dongtan,   operator: Samsung SDS,  province: 경기도,   mw: 40,  cap_type: T,  online: 2022, status: operating,           source: "ETNews 2025-12-12"}
+  - {name: Samsung SDS Gumi AI,   operator: Samsung SDS,  province: 경상북도, mw: 60,  cap_type: T,  online: 2027, status: under_construction,  source: "THE ELEC 2025"}
+  - {name: KT Gasan AI,           operator: KT Cloud,     province: 서울시,   mw: 40,  cap_type: T,  online: 2025, status: operating,           source: "THE ELEC 2025 (IT 26 MW)"}
+  - {name: KT Yongsan,            operator: KT Cloud,     province: 서울시,   mw: 60,  cap_type: T,  online: 2020, status: operating,           source: "aggregated (uncertain)"}
+  - {name: KT Mokdong 1-2,        operator: KT Cloud,     province: 서울시,   mw: 80,  cap_type: T,  online: 2016, status: operating,           source: "aggregated (uncertain)"}
+  - {name: LG Uplus Pyeongchon2,  operator: LG Uplus,     province: 경기도,   mw: 90,  cap_type: T,  online: 2023, status: operating,           source: "ZDNet 2023 (45 MW energized)"}
+  - {name: LG CNS Busan,          operator: LG CNS,       province: 부산시,   mw: 40,  cap_type: T,  online: 2020, status: operating,           source: "LG 2020"}
+  - {name: LG CNS Sangam,         operator: LG CNS,       province: 서울시,   mw: 18,  cap_type: T,  online: 2015, status: operating,           source: "LG CNS"}
+  - {name: SK Broadband Pangyo,   operator: SK Broadband, province: 경기도,   mw: 30,  cap_type: IT, online: 2015, status: operating,           source: "Dealsite"}
+  - {name: Digital Edge Incheon,  operator: Digital Edge/SK, province: 인천시, mw: 120, cap_type: T,  online: 2024, status: partial_operating,   source: "DCD (SEL2 live 36 MW, SEL3 UC)"}
+  - {name: GS Epoch Anyang,       operator: GS E&C,       province: 경기도,   mw: 40,  cap_type: T,  online: 2024, status: operating,           source: "Economist 2024"}
+  - {name: Lotte Yongin,          operator: Lotte Innovate, province: 경기도, mw: 60,  cap_type: T,  online: 2026, status: planned,             source: "thebell/Datanews"}
+  - {name: AWS SK Ulsan,          operator: AWS/SK Group, province: 울산시,   mw: 103, cap_type: T,  online: 2029, status: under_construction,  source: "DCD (roadmap to 1 GW)"}
+  - {name: Equinix SL2x-SL3x,     operator: Equinix/GIC,  province: 서울시,   mw: 45,  cap_type: T,  online: 2024, status: partial_operating,   source: "Equinix IR"}
+  - {name: Digital Realty ICN10,  operator: Digital Realty, province: 서울시, mw: 20,  cap_type: T,  online: 2022, status: operating,           source: "Digital Realty"}
+  - {name: Digital Edge SEL5 Ansan, operator: Digital Edge, province: 경기도, mw: 60,  cap_type: T,  online: 2028, status: announced,           source: "DCD/PR Newswire"}
+  - {name: STACK ICN01A,          operator: STACK/ESR,    province: 인천시,   mw: 48,  cap_type: T,  online: 2024, status: operating,           source: "STACK"}
+  - {name: Empyrion KR1,          operator: Empyrion,     province: 서울시,   mw: 40,  cap_type: T,  online: 2025, status: operating,           source: "DCD (IT 29.4 MW)"}
+  - {name: PDG SE1,               operator: Princeton Digital, province: 인천시, mw: 48, cap_type: T, online: 2028, status: planned,           source: "PDG ($700M, campus 500 MW)"}
+  - {name: STT Seoul 1,           operator: STT GDC/Hyosung, province: 서울시, mw: 30, cap_type: IT, online: 2026, status: operating,           source: "Computer Weekly/DCD"}
+  - {name: Keppel KDCF III Ansan, operator: Keppel,       province: 경기도,   mw: 60,  cap_type: T,  online: 2030, status: planned,             source: "Keppel (uncertain)"}
+  - {name: Actis Epoch Seoul,     operator: Actis/GS,     province: 서울시,   mw: 26,  cap_type: IT, online: 2026, status: under_construction,  source: "PERE (pipeline +65 MW)"}

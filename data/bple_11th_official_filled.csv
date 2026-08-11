@@ -1,0 +1,57 @@
+category,variable_en,variable_kr,unit,basis,year,official_value_FILL,source_page_FILL,value_currently_used,audit_status,feeds_results,notes
+demand,Target electricity demand,ëª©í‘œ?˜ìš”,TWh,after demand-management,2023,546,33,546,unverified,yes,2023 base-year actual as printed in the plan
+demand,Target electricity demand,ëª©í‘œ?˜ìš”,TWh,after demand-management,2030,590.1,33,590.1,unverified,yes,drives eq(8) backbone and the 'low = plan' benchmark
+demand,Target electricity demand,ëª©í‘œ?˜ìš”,TWh,after demand-management,2038,624.5,33,624.5,CONFIRMED,yes,web-verified 624.5; confirm exact decimal
+demand,Base electricity demand,ê¸°ì??˜ìš”,TWh,before demand-management,2024,557.1,19,,unverified,yes,model uses 557.1 for 2024
+demand,Base electricity demand,ê¸°ì??˜ìš”,TWh,before demand-management,2030,625.2,19,625.2,unverified,yes,used by EPRG_NO_DSM under-delivery sensitivity
+demand,Base electricity demand,ê¸°ì??˜ìš”,TWh,before demand-management,2038,735.1,19,735.1,unverified,yes,web mentions base 145.6 GW peak; confirm the TWh
+demand,Peak demand (target),ëª©í‘œ ìµœë??„ë ¥,GW,after demand-management,2030,111.4,33,111.4,WRONG,no,official = 109.3 GW per KEEI/KDI summaries
+demand,Peak demand (target),ëª©í‘œ ìµœë??„ë ¥,GW,after demand-management,2038,129.3,33,129.3,CONFIRMED,no,web-verified 129.3
+demand,Peak demand (base),ê¸°ì? ìµœë??„ë ¥,GW,before demand-management,2038,145.6,19,,unverified,no,JKSMER cites 145.6 GW; confirm
+demand,Demand-management reduction,?˜ìš”ê´€ë¦¬ëŸ‰,GW,peak reduction,2038,16.3,32,,unverified,no,the ê¸°ì??’ëª©??wedge; needed to state the DSM% cleanly
+demand,Additional demand (DC+fab+electrification),ì¶”ê??˜ìš”,GW,peak,2038,16.8,20,16.7,CONFIRMED,no,web-verified ~16.7-16.8 GW (DC 4.4 + fab 1.4 + electrification 11.0)
+sector-demand,Data center demand,?°ì´?°ì„¼???˜ìš”,TWh,energy,2025,8.2,26,5,derived,yes,"currently from Cushman&Wakefield, NOT the plan; confirm the plan's own figure if any"
+sector-demand,Data center demand,?°ì´?°ì„¼???˜ìš”,TWh,energy,2030,18,26,18,unverified,yes,plan may state GW not TWh; fill whichever it gives
+sector-demand,Data center demand,?°ì´?°ì„¼???˜ìš”,TWh,energy,2038,30,26,30,derived,yes,"appears to be a GW->TWh conversion, not plan-stated TWh"
+sector-demand,Data center demand (peak),?°ì´?°ì„¼???˜ìš”,GW,peak,2038,6.2,26,,CONFIRMED,yes,web: 6.2 GW total (1.8 trend + 4.4 additional). Fill both trend/additional if given
+sector-demand,Semiconductor / advanced-industry demand,ë°˜ë„ì²´Â·ì²¨?¨ì‚°???˜ìš”,TWh,energy,2025,41.7,24,31.5,unverified,yes,intro cites 31.5 TWh in 2023; verify
+sector-demand,Semiconductor / advanced-industry demand,ë°˜ë„ì²´Â·ì²¨?¨ì‚°???˜ìš”,TWh,energy,2030,65.3,24,65.3,unverified,yes,plan may state GW not TWh
+sector-demand,Semiconductor / advanced-industry demand,ë°˜ë„ì²´Â·ì²¨?¨ì‚°???˜ìš”,TWh,energy,2038,110.2,24,110.2,derived,yes,~15.4 GW x ~82% load factor; not plan-stated TWh
+sector-demand,Semiconductor / advanced-industry demand (peak),ë°˜ë„ì²´Â·ì²¨?¨ì‚°???˜ìš”,GW,peak,2038,15.4,24,,CONFIRMED,yes,web: 15.4 GW total (14.0 trend + 1.4 additional)
+capacity,Nuclear capacity,?ì???¤ë¹„?©ëŸ‰,GW,nameplate,2023,24.7,48,,unverified,yes,26 reactors in operation; give nameplate GW
+capacity,Nuclear capacity,?ì???¤ë¹„?©ëŸ‰,GW,nameplate,2030,28.9,48,34.5,WRONG,yes,model uses 34.5; official ~28.9 GW. This over-states nuclear in the results
+capacity,Nuclear capacity,?ì???¤ë¹„?©ëŸ‰,GW,nameplate,2038,31.7,48,31.7,unverified,yes,"Table 1 shows 31.7; reconcile with 2030=28.9 (should rise, not fall)"
+capacity,Coal capacity,?íƒ„ ?¤ë¹„?©ëŸ‰,GW,nameplate,2023,39.2,47,42.7,unverified,yes,"model 2024 = 42.71 (from KPX, not plan)"
+capacity,Coal capacity,?íƒ„ ?¤ë¹„?©ëŸ‰,GW,nameplate,2030,31.7,47,33,near,yes,official ~31.3 GW
+capacity,Coal capacity,?íƒ„ ?¤ë¹„?©ëŸ‰,GW,nameplate,2038,22.2,47,22.2,unverified,yes,verify plan's 2038 coal
+capacity,LNG capacity,LNG(ê°€?? ?¤ë¹„?©ëŸ‰,GW,nameplate,2030,58.8,48,57,near,yes,official ~58.8 GW
+capacity,LNG capacity,LNG(ê°€?? ?¤ë¹„?©ëŸ‰,GW,nameplate,2038,67,48,67,unverified,yes,verify plan's 2038 LNG
+capacity,Solar capacity,?œì–‘ê´??¤ë¹„?©ëŸ‰,GW,nameplate,2024,28.15,105,27,unverified,yes,model carries grid-connected only (8.9 GW); Table 1 shows plan-nameplate 27
+capacity,Solar capacity,?œì–‘ê´??¤ë¹„?©ëŸ‰,GW,nameplate,2030,55.7,105,55.7,WRONG,yes,official ~53.8 GW; ALSO note model uses 18.4 GW grid-connected-only basis (undisclosed)
+capacity,Solar capacity,?œì–‘ê´??¤ë¹„?©ëŸ‰,GW,nameplate,2038,77.2,105,77.2,near,yes,official ~78.0 GW
+capacity,Wind capacity,?ë ¥ ?¤ë¹„?©ëŸ‰,GW,nameplate,2030,18.3,105,18.3,CONFIRMED,yes,official 18.3 GW (onshore+offshore)
+capacity,Wind capacity,?ë ¥ ?¤ë¹„?©ëŸ‰,GW,nameplate,2038,40.7,105,40.7,WRONG,yes,official ~42.4 GW
+capacity,Renewables total,?¬ìƒ?ë„ˆì§€ ?¤ë¹„?©ëŸ‰,GW,nameplate,2030,80.84,105,,unverified,no,official ~79.0 GW (incl hydro/bio)
+capacity,Renewables total,?¬ìƒ?ë„ˆì§€ ?¤ë¹„?©ëŸ‰,GW,nameplate,2038,125.86,105,,unverified,no,official ~119.5-128.4 GW depending on definition
+capacity,Pumped hydro / storage,?‘ìˆ˜Â·?€???¤ë¹„?©ëŸ‰,GW,nameplate,2030,5.2,99,,unverified,no,official ~5.2 GW pumped; ESS separate (model has NO storage)
+capacity,Total installed capacity,ì´??¤ë¹„?©ëŸ‰(?ì •?¤ë¹„),GW,nameplate,2030,206.1,97,,unverified,no,official ~134.8 GW target
+capacity,Total installed capacity,ì´??¤ë¹„?©ëŸ‰(?ì •?¤ë¹„),GW,nameplate,2038,268.1,97,,unverified,no,official ~157.8 GW target
+gen-share,Nuclear generation share,?ì??ë°œì „ë¹„ì¤‘,%,share of generation,2030,31.8,55,,unverified,no,official ~31.8%
+gen-share,Nuclear generation share,?ì??ë°œì „ë¹„ì¤‘,%,share of generation,2038,35.2,55,,unverified,no,official ~35.2-35.6%
+gen-share,Renewable generation share,?¬ìƒ?ë„ˆì§€ ë°œì „ë¹„ì¤‘,%,share of generation,2030,18.8,55,21.7,WRONG,no,official 18.8% renewables; 21.7% only WITH new-energy (fuel cell etc.)
+gen-share,Renewable generation share,?¬ìƒ?ë„ˆì§€ ë°œì „ë¹„ì¤‘,%,share of generation,2038,29.2,55,29.2,CONFIRMED,no,web-verified 29.2% (32.9% with new energy)
+gen-share,Carbon-free generation share,ë¬´íƒ„??ë°œì „ë¹„ì¤‘,%,share of generation,2030,53,55,,unverified,no,official ~53%
+gen-share,Carbon-free generation share,ë¬´íƒ„??ë°œì „ë¹„ì¤‘,%,share of generation,2038,70.7,55,,unverified,no,official ~70%
+system,Reserve margin (target),?ì • ?ˆë¹„??%,,2038,,22,55,unverified,no,web: 22%,
+system,Total generation,ì´?ë°œì „??TWh,,2038,,704.5,55,unverified,no,JKSMER cites 704.5 TWh,
+industry,Yongin cluster secured supply,?©ì¸ ë°˜ë„ì²??¹í™”?¨ì? ?„ë ¥ê³µê¸‰,GW,,2038,15.4,24,10,CONFIRMED,no,transmission plan: 10 GW+ secured; intro cites this
+hvdc,West Coast HVDC total,?œí•´???¸ë‚¨-?˜ë„ê¶? HVDC,GW,transfer,2038,,,8,partial,yes,"transmission plan lists ?ˆë§Œê¸??œí™”???í¥, ? í•´???¹ì§„/?œì¸ì²? confirm total GW"
+hvdc,East Coast HVDC total,?™í•´??HVDC,GW,transfer,2038,,,,partial,yes,?™í•´??1-? ê??? ?™í•´??2-?™ì„œ?? confirm total GW
+hvdc,Bukdangjin-Godeok HVDC phase 2,ë¶ë‹¹ì§?ê³ ë• 2?¨ê³„,GW,transfer,2031,,,3,unverified,yes,confirm added capacity and year
+note,EXTRAPOLATION rows below are NOT in the plan (horizon ends 2038),ë¹„ê³ ,,,2040,,,,model-only,yes,model extrapolates 2038->2040; the 12th plan will supply real 2040. Leave official blank.
+extrapolation,Target demand 2040 (model extrapolation),ëª©í‘œ?˜ìš”(?¸ì‚½),TWh,after demand-management,2040,,,630,model-only,yes,terminal-slope extension; not a plan figure
+extrapolation,Nuclear capacity 2040 (model),?ì???¸ì‚½),GW,nameplate,2040,,,36,model-only,yes,model extrapolation
+extrapolation,Coal capacity 2040 (model),?íƒ„(?¸ì‚½),GW,nameplate,2040,,,0,model-only,yes,"PPCA/phase-out assumption, not the plan"
+extrapolation,LNG capacity 2040 (model),LNG(?¸ì‚½),GW,nameplate,2040,,,67,model-only,yes,model extrapolation
+extrapolation,Solar capacity 2040 (model),?œì–‘ê´??¸ì‚½),GW,nameplate,2040,,,25.5,model-only,yes,grid-connected-only basis
+extrapolation,Wind capacity 2040 (model),?ë ¥(?¸ì‚½),GW,nameplate,2040,,,44,model-only,yes,model extrapolation

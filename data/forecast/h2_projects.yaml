@@ -1,0 +1,53 @@
+# Hydrogen Electrolysis Project Inventory for Korea (2024-2040)
+# mw_avg here is NAMEPLATE MW. Effective demand = nameplate × load_factor (0.5 default)
+#   accounting for RE-linked intermittent operation.
+
+projects:
+  - name: Hyundai Saemangeum green H2 Phase 1
+    province: 전라북도
+    mw_avg: 200
+    online_year: 2029
+    load_factor: 0.50
+    source: "Hyundai Motor Saemangeum hub announcement 2026-02"
+
+  - name: Hyundai Saemangeum green H2 Phase 2
+    province: 전라북도
+    mw_avg: 800
+    online_year: 2034
+    load_factor: 0.50
+    source: "Hyundai Saemangeum expansion to 1 GW by 2035"
+
+  - name: Jeju large-scale demo
+    province: 제주도
+    mw_avg: 100
+    online_year: 2028
+    load_factor: 0.45
+    source: "MOTIE 2025-09 demonstration project"
+
+  - name: Ulsan mobility cluster electrolysis Ph1
+    province: 울산시
+    mw_avg: 100
+    online_year: 2030
+    load_factor: 0.50
+    source: "Korea Hydrogen Roadmap Ulsan cluster"
+
+  - name: Yeosu industrial electrolysis
+    province: 전라남도
+    mw_avg: 150
+    online_year: 2031
+    load_factor: 0.55
+    source: "Yeosu petrochemical cluster green H2"
+
+  - name: Samcheok offshore-wind-linked electrolyzer
+    province: 강원도
+    mw_avg: 150
+    online_year: 2032
+    load_factor: 0.60
+    source: "Samcheok OSW + electrolysis co-location"
+
+  - name: Incheon blue H2 electrolysis (associated)
+    province: 인천시
+    mw_avg: 100
+    online_year: 2033
+    load_factor: 0.50
+    source: "Incheon blue H2 cluster 2040"

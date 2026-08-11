@@ -1,0 +1,2 @@
+demand_mode,grid,solar_curt_diff_mwh,load_shed_diff_mwh,welfare_curtailment_ukwon,welfare_loadshed_ukwon,welfare_total_ukwon,welfare_redispatch_ukwon,welfare_unserved_ukwon,welfare_syscost_ukwon,lmp_seoul_avg,lmp_jeonnam_avg,lmp_spread_avg,welfare_total_ukwon_chg_pct,lmp_spread_avg_chg_pct,load_shed_diff_mwh_chg_pct
+realized,current,0.0,0.0,0.0,0.0,0.0,8.72833416004181,0.0,8.72833416004181,109.7483101585168,109.7483101585168,0.0,,,
