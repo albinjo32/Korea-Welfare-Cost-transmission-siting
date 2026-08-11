@@ -1,0 +1,69 @@
+# Reference outputs — what each file is and how to regenerate it
+
+Every file here was produced by the code in `analysis/`. Run the command in the third column
+from the repository root; output lands in `results/`, and you compare it against the file here.
+
+All runs use the default parameters unless the command sets an environment variable.
+
+## Headline
+
+| File | Backs | Command |
+|---|---|---|
+| `scenario_matrix_realized_2025_annual.csv` | 2025 calibration anchor (Section 3.3) | `--mode realized_2025 --fresh` |
+| `scenario_matrix_realized_2025_monthly.csv` | monthly appendix, realized | same run |
+| `scenario_matrix_forecast_2030_2040_annual.csv` | **Table 5** — welfare cost and value of the build-out | `--mode forecast_2030_2040 --fresh` |
+| `scenario_matrix_forecast_2030_2040_monthly.csv` | monthly appendix, forecast | same run |
+| `grid_PLAN_LF50.csv` | identical to the forecast annual file above; the name records the scenario (plan schedule, DC load factor 0.50) | same run |
+| `grid_PLAN_monthly_LF50.csv` | identical to the forecast monthly file above | same run |
+| `scenario_matrix_siting_annual_LF50.csv` | **Table 6** — welfare cost under new-load siting | `--mode siting --fresh` |
+| `scenario_matrix_siting_monthly.csv` | monthly detail for the siting runs | same run |
+
+## Table 7 — loss sensitivity
+
+| File | Backs | Command |
+|---|---|---|
+| `loss_sweep_table7_corrected.json` | Table 7, rows 2025/2030/2040 | `python analysis/loss_sweep_table7.py` |
+| `loss_2035.json` | Table 7, the 2035 rows | `python analysis/loss_2035.py` |
+| `loss_vgrid_fix.json` | Table 7, value-of-build-out column at 2040 | `python analysis/loss_vgrid_fix.py` |
+
+## Table 8 and the VoLL band
+
+| File | Backs | Command |
+|---|---|---|
+| `voll_sensitivity_forecast_2030_2040.csv` | **Table 8** — VoLL band at 2040 high demand | written automatically by the forecast run |
+| `voll_sensitivity_realized_2025.csv` | VoLL band, realized year | written automatically by the realized run |
+| `voll_sensitivity_siting.csv` | VoLL band, siting runs | written automatically by the siting run |
+
+The welfare cost is VoLL-independent wherever nothing is shed, which is every central-demand case.
+The band therefore matters only under high demand and in the stress cases.
+
+## Section 6 sensitivities
+
+Each is a forecast run with one parameter changed. Set the variable, run the forecast mode, then
+compare against the file named here. Files ending `_2040` were run with
+`EPRG_FORECAST_YEARS=2040` and contain that year only.
+
+| File | Scenario | Command prefix |
+|---|---|---|
+| `grid_PLAN_LF30.csv` | DC load factor 0.30 (low) | `EPRG_DC_LF=0.3` |
+| `grid_PLAN_LF80_2040.csv` | DC load factor 0.80 (high) | `EPRG_DC_LF=0.8 EPRG_FORECAST_YEARS=2040` |
+| `grid_DEL75_LF50.csv` | 75 % of the build-out delivered | `EPRG_DELIVERY=0.75` |
+| `grid_DEL50_LF50.csv` | 50 % of the build-out delivered | `EPRG_DELIVERY=0.5` |
+| `grid_BY2030_LF50.csv` | accelerated build (all corridors by 2030) | `EPRG_GRID_SCHEME=by2030` |
+| `grid_RATIO_LF50.csv` | solar on the constant-ratio basis | `EPRG_SOLAR_BASIS=constant_ratio` |
+| `grid_COAL0_LF50_2040.csv` | full coal phase-out at 2040 | `EPRG_COAL_PHASEOUT=1 EPRG_FORECAST_YEARS=2040` |
+| `grid_NODSM_LF50_2040.csv` | plan's demand-side management does not deliver | `EPRG_NO_DSM=1 EPRG_FORECAST_YEARS=2040` |
+| `grid_LOSS_LF50_2040.csv` | corridor losses of 0.5 % per 100 km | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2040` |
+
+Example:
+
+```bash
+EPRG_DELIVERY=0.75 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
+```
+
+## A note on the no-build rows
+
+The no-build (`grid == current`) rows are identical across every delivery scenario, because how
+much of the build-out is delivered cannot change a world in which none of it is built. That
+identity is a useful self-check: if `grid_DEL75_LF50.csv` and `grid_DEL50_LF50.csv` disagree on
+any `current` row, something has gone wrong.

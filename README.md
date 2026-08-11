@@ -67,8 +67,17 @@ python analysis/loss_vgrid_fix.py     # value-of-grid column
 
 Output lands in `results/`. `--fresh` ignores any on-disk cache and re-solves everything.
 
-The realized run takes a few minutes. The forecast and siting sweeps take roughly 15 to 25
-minutes each; they print progress only at start and finish, so a long silence is normal.
+**Run the realized mode first.** The forecast run measures growth against the 2025 anchor by
+reading `results/scenario_matrix_realized_2025_annual.csv`. If that file is absent the run still
+succeeds, but it silently omits three percent-change columns
+(`welfare_total_ukwon_chg_pct`, `lmp_spread_avg_chg_pct`, `load_shed_diff_mwh_chg_pct`), and your
+output will have 13 columns where the reference has 16. The welfare numbers themselves are
+unaffected.
+
+The realized run (12 scenarios) takes a few minutes. The forecast sweep solves 216 scenarios
+twice each and takes **substantially longer — allow several hours** on a laptop-class machine;
+the siting sweep is smaller but still long. The scripts print solver output continuously but no
+overall progress counter, so budget accordingly rather than assuming a hang.
 
 Scenario variants are selected by environment variable, for example:
 
@@ -99,6 +108,8 @@ by setting `EPRG_LINK_LOSS` by hand, since it sweeps both loss levels and report
 
 `results/reference/` holds the published outputs. Compare your run against them — the model is
 deterministic, so a correct environment reproduces these to within solver tolerance.
+**`results/reference/MANIFEST.md` maps every reference file to the table it backs and the exact
+command that regenerates it**, including each Section 6 sensitivity.
 
 Headline values, 2040 central demand, no-build grid:
 
@@ -157,6 +168,22 @@ it was derived from.
 - **The raw provenance data** (`power_trading`, `gen_by_source`, KEPCO monthly series). These were
   used to derive the constants; nothing reads them at run time.
 - **The manuscript.**
+
+## Environment notes
+
+`environment.yml` and `requirements.txt` are a full capture of the environment the results were
+produced in, so they pin more than this code imports. The shipped scripts need only `pypsa`,
+`pandas`, `numpy`, `pyyaml`, and `highspy`; packages such as `geopandas`, `matplotlib`,
+`gurobipy`, and the cloud-storage clients are inherited from the wider working environment and
+are not used here. They are left in place so the environment is reproducible exactly rather than
+approximately. `gurobipy` in particular is **not** required — the solver is HiGHS, which is free
+and installs with `highspy`.
+
+Some files under `data/forecast/` are inputs to parts of the demand pipeline not exercised by the
+runs documented above (`demand_forecast_2024_2040_v4.csv`, `demand_v4_summary.csv`,
+`ksic_crosswalk.csv`, `v3_params.json`, `korea_provinces_17.geojson`,
+`sector_baseline_2022_2025.csv`). They are retained so the demand module is complete rather than
+trimmed to the minimum call path.
 
 ## Data sources and licensing
 
