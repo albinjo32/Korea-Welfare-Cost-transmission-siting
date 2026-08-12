@@ -74,10 +74,10 @@ succeeds, but it silently omits three percent-change columns
 output will have 13 columns where the reference has 16. The welfare numbers themselves are
 unaffected.
 
-The realized run (12 scenarios) takes a few minutes. The forecast sweep solves 216 scenarios
-twice each and takes **substantially longer — allow several hours** on a laptop-class machine;
-the siting sweep is smaller but still long. The scripts print solver output continuously but no
-overall progress counter, so budget accordingly rather than assuming a hang.
+Measured on a laptop-class machine: the realized run (12 scenarios) takes a few minutes, and the
+forecast sweep (216 scenarios, two solves each) takes about **35 minutes**, roughly 10 seconds per
+scenario. The siting sweep is smaller. The scripts print solver output continuously but no overall
+progress counter, so a long stretch of solver logs is normal rather than a sign of a hang.
 
 Scenario variants are selected by environment variable, for example:
 
