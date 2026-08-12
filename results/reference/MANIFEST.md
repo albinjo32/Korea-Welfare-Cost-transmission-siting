@@ -43,17 +43,23 @@ Each is a forecast run with one parameter changed. Set the variable, run the for
 compare against the file named here. Files ending `_2040` were run with
 `EPRG_FORECAST_YEARS=2040` and contain that year only.
 
-| File | Scenario | Command prefix |
-|---|---|---|
-| `grid_PLAN_LF30.csv` | DC load factor 0.30 (low) | `EPRG_DC_LF=0.3` |
-| `grid_PLAN_LF80_2040.csv` | DC load factor 0.80 (high) | `EPRG_DC_LF=0.8 EPRG_FORECAST_YEARS=2040` |
-| `grid_DEL75_LF50.csv` | 75 % of the build-out delivered | `EPRG_DELIVERY=0.75` |
-| `grid_DEL50_LF50.csv` | 50 % of the build-out delivered | `EPRG_DELIVERY=0.5` |
-| `grid_BY2030_LF50.csv` | accelerated build (all corridors by 2030) | `EPRG_GRID_SCHEME=by2030` |
-| `grid_RATIO_LF50.csv` | solar on the constant-ratio basis | `EPRG_SOLAR_BASIS=constant_ratio` |
-| `grid_COAL0_LF50_2040.csv` | full coal phase-out at 2040 | `EPRG_COAL_PHASEOUT=1 EPRG_FORECAST_YEARS=2040` |
-| `grid_NODSM_LF50_2040.csv` | plan's demand-side management does not deliver | `EPRG_NO_DSM=1 EPRG_FORECAST_YEARS=2040` |
-| `grid_LOSS_LF50_2040.csv` | corridor losses of 0.5 % per 100 km | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2040` |
+| Reference file | Scenario | Command prefix | Your run writes |
+|---|---|---|---|
+| `grid_PLAN_LF30.csv` | DC load factor 0.30 (low) | `EPRG_DC_LF=0.3` | `..._lf30_annual.csv` |
+| `grid_PLAN_LF80_2040.csv` | DC load factor 0.80 (high) | `EPRG_DC_LF=0.8 EPRG_FORECAST_YEARS=2040` | `..._lf80_y2040_annual.csv` |
+| `grid_DEL75_LF50.csv` | 75 % of the build-out delivered | `EPRG_DELIVERY=0.75` | `..._del75_annual.csv` |
+| `grid_DEL50_LF50.csv` | 50 % of the build-out delivered | `EPRG_DELIVERY=0.5` | `..._del50_annual.csv` |
+| `grid_BY2030_LF50.csv` | accelerated build (all corridors by 2030) | `EPRG_GRID_SCHEME=by2030` | `..._by2030_annual.csv` |
+| `grid_RATIO_LF50.csv` | solar on the constant-ratio basis | `EPRG_SOLAR_BASIS=constant_ratio` | `..._ratio_annual.csv` |
+| `grid_COAL0_LF50_2040.csv` | full coal phase-out at 2040 | `EPRG_COAL_PHASEOUT=1 EPRG_FORECAST_YEARS=2040` | `..._coal0_y2040_annual.csv` |
+| `grid_NODSM_LF50_2040.csv` | plan's demand-side management does not deliver | `EPRG_NO_DSM=1 EPRG_FORECAST_YEARS=2040` | `..._nodsm_y2040_annual.csv` |
+| `grid_LOSS_LF50_2040.csv` | corridor losses of 0.5 % per 100 km | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2040` | `..._loss0p005_y2040_annual.csv` |
+
+
+Each sensitivity writes its own file: the model appends a suffix naming whichever knob is set
+away from its default, so a sensitivity run can never overwrite the headline. `...` above stands
+for `scenario_matrix_forecast_2030_2040`. A run with all defaults gets no suffix and keeps the
+canonical name.
 
 Example:
 

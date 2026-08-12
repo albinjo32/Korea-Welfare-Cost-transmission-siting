@@ -1410,10 +1410,41 @@ def _add_voll_sensitivity(annual, mode_label):
                                         + annual['welfare_unserved_ukwon'] * scale)
         rows.append(sub)
     out = pd.concat(rows, ignore_index=True)
-    voll_path = RESULTS / f'voll_sensitivity_{mode_label}.csv'
+    voll_path = RESULTS / f'voll_sensitivity_{mode_label}{scenario_tag()}.csv'
     out.to_csv(voll_path, index=False)
     print(f"Saved VoLL sensitivity -> {voll_path}")
     return out
+
+
+def scenario_tag():
+    """Suffix encoding any sensitivity knob set away from its default.
+
+    A run with every default returns '' so the headline keeps its canonical
+    filename. Any sensitivity run gets its own suffix, so a run can never
+    silently overwrite the output of a differently-configured one. This has
+    twice replaced the plan-schedule headline with a delivery-sensitivity
+    result that carried the same filename.
+    """
+    parts = []
+    if GRID_SCHEME != 'plan':
+        parts.append(GRID_SCHEME)
+    if GRID_DELIVERY != 1.0:
+        parts.append(f'del{int(round(GRID_DELIVERY * 100))}')
+    if SOLAR_FORECAST_BASIS != 'constant_btm':
+        parts.append('ratio')
+    dc_lf = os.environ.get('EPRG_DC_LF')
+    if dc_lf is not None and float(dc_lf) != 0.50:
+        parts.append(f'lf{int(round(float(dc_lf) * 100))}')
+    if COAL_PHASEOUT_2040:
+        parts.append('coal0')
+    if os.environ.get('EPRG_NO_DSM', '') == '1':
+        parts.append('nodsm')
+    if LINK_LOSS_PER_100KM:
+        parts.append(f'loss{LINK_LOSS_PER_100KM:g}'.replace('.', 'p'))
+    yrs = os.environ.get('EPRG_FORECAST_YEARS')
+    if yrs and yrs != '2030,2035,2040':
+        parts.append('y' + yrs.replace(',', '-'))
+    return ('_' + '_'.join(parts)) if parts else ''
 
 
 def save_summaries(df_monthly, mode_label='monthly', baseline_path=None):
@@ -1435,7 +1466,8 @@ def save_summaries(df_monthly, mode_label='monthly', baseline_path=None):
     if 'forecast_year' in df_monthly.columns and df_monthly['forecast_year'].nunique() > 1:
         extra_grouper.append('forecast_year')
 
-    monthly_path = RESULTS / f'scenario_matrix_{mode_label}_monthly.csv'
+    tag = scenario_tag()
+    monthly_path = RESULTS / f'scenario_matrix_{mode_label}{tag}_monthly.csv'
     df_monthly.to_csv(monthly_path, index=False)
     print(f"\nSaved per-scenario rows -> {monthly_path}")
 
@@ -1488,7 +1520,7 @@ def save_summaries(df_monthly, mode_label='monthly', baseline_path=None):
             except Exception as e:
                 print(f"[save_summaries] Could not load baseline {baseline_path}: {e}")
 
-        annual_path = RESULTS / f'scenario_matrix_{mode_label}_annual.csv'
+        annual_path = RESULTS / f'scenario_matrix_{mode_label}{tag}_annual.csv'
         annual.to_csv(annual_path, index=False)
 
         # VoLL sensitivity post-process (colleague comment 4)
