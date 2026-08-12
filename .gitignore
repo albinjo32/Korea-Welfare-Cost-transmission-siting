@@ -8,7 +8,10 @@ results/*.log
 # results/reference/ and ARE tracked, so a replicator can diff against them.
 results/scenario_matrix_*.csv
 results/grid_*.csv
+results/voll_sensitivity_*.csv
 results/provenance_check.csv
+# note: results/reference/ is NOT matched by the rules above (they are anchored to
+# results/ and * does not cross a directory separator), so the reference set stays tracked.
 
 # Python / OS
 __pycache__/
