@@ -6,19 +6,19 @@ reported in Tables 5 through 8.
 
 ---
 
-> ### ⚠ CHECK BEFORE PUBLISHING
+> ### Reproduces with no API key and no network access
 >
-> This repository is prepared but **not yet cleared for public release**. Two things must be
-> settled first:
+> Every input the code reads is in this repository. The Korea Power Exchange series were pulled
+> once through the national open data portal and are shipped here as a verbatim snapshot, so a
+> referee never needs a key, a subscription, or a working connection. This was checked rather than
+> assumed: a traced run of the calibration anchor opened **15 files, all inside this repository,
+> and made zero network calls**.
 >
-> 1. **Data redistribution.** `raw/` contains a snapshot of KPX regional solar generation obtained
->    through the Korean national open-data portal (data.go.kr). Confirm that the dataset's licence
->    permits redistribution before making this repository public. If it does not, delete `raw/`
->    and ship a fetch script instead.
-> 2. **Code licence.** `LICENSE` currently contains the MIT licence as a placeholder. Confirm or
->    change it.
+> Data terms are set out in [`DATA_LICENSE.md`](DATA_LICENSE.md). The two redistributed datasets
+> each declare 이용허락범위 제한 없음 on their data.go.kr page, which permits redistribution.
 >
-> Delete this block once both are resolved.
+> **One item still needs the authors' decision before release:** `LICENSE` currently contains the
+> MIT licence. Confirm or change it, then delete this line.
 
 ---
 
@@ -63,6 +63,21 @@ python analysis/approach_b_pypsa_counterfactual.py --mode siting --fresh
 python analysis/loss_sweep_table7.py
 python analysis/loss_2035.py          # the 2035 row
 python analysis/loss_vgrid_fix.py     # value-of-grid column
+
+# Cumulative and discounted cost, 2025-2040. Reads the annual rollup, no re-solve.
+python analysis/cumulative_welfare.py
+
+# The full sensitivity table. Reads the labelled result files, no re-solve.
+python analysis/sensitivity_table.py
+```
+
+The non-AI demand sensitivity is driven by two environment variables, both defaulting to 1.0 so a
+plain run is unaffected. `EPRG_ELEC_SCALE` scales the 11th Plan's own electrification line and
+`EPRG_BACKBONE_SCALE` scales the whole non-AI backbone. Each non-default run writes its own
+suffixed filenames, so a sensitivity can never overwrite the headline:
+
+```bash
+EPRG_ELEC_SCALE=0.0 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
 ```
 
 Output lands in `results/`. `--fresh` ignores any on-disk cache and re-solves everything.
@@ -146,9 +161,11 @@ PY
 ## What is in this repository
 
 ```
-analysis/    the dispatch model, the demand model, and the loss-sensitivity scripts
+analysis/    the dispatch model, the demand model, the loss-sensitivity scripts,
+             the cumulative-cost and sensitivity-table builders, and the provenance verifier
 data/        demand-forecast inputs, project inventories, 11th Basic Plan figures
-raw/         KPX hourly regional solar generation, 2022-2025 (the only raw input read at run time)
+raw/         KPX snapshot. regional_solar_* is the only raw input read when producing results;
+             power_trading_* is read only by verify_provenance.py
 results/reference/   published outputs to compare against
 ```
 
@@ -158,15 +175,29 @@ documented constants in `analysis/approach_b_pypsa_counterfactual.py`. Each carr
 in a comment (`[FACT-KPX]`, `[FACT-KEPCO]`, `[FACT-WEB]`, `[SOURCED]`) naming the file or document
 it was derived from.
 
+## Checking the model's constants against source
+
+The model's calibration is held as documented constants rather than read from files, so
+`analysis/verify_provenance.py` re-derives them from the raw KPX data and compares:
+
+    python analysis/verify_provenance.py
+
+It writes `results/provenance_check.csv` and prints a PASS, WARN or FAIL line per constant. On a
+clean checkout it reports **0 FAIL, 1 WARN, 24 MISSING** over 59 checks.
+
+- The single WARN is the April 2024 regional solar gap, which is absent upstream rather than a
+  fetch failure, and is documented in the model source.
+- The 24 MISSING are the monthly national demand checks and the OpenStreetMap inventory check.
+  They need data this package does not redistribute, for the reasons in `DATA_LICENSE.md`. Note
+  that the demand constants those checks target feed only the legacy `full_year` year-on-year
+  mode. No number in Tables 5 through 8 depends on them.
+
 ## What is deliberately not here
 
 - **Figure scripts.** They need the GADM Korea boundary file, a 29 MB third-party download.
   Figures are not required to reproduce any number.
-- **The provenance verifier.** `verify_provenance.py` re-derives the model's constants from the
-  raw KPX and KEPCO source files. Including it would mean shipping about 100 MB more raw data and
-  a vendored third-party model tree. Available from the authors on request.
-- **The raw provenance data** (`power_trading`, `gen_by_source`, KEPCO monthly series). These were
-  used to derive the constants; nothing reads them at run time.
+- **KEPCO Big Data Centre monthly series and the PyPSA-KR base network.** See `DATA_LICENSE.md`.
+- **`gen_by_source`.** Its licence would allow redistribution, but nothing here reads it.
 - **The manuscript.**
 
 ## Environment notes
@@ -189,7 +220,8 @@ trimmed to the minimum call path.
 
 | Input | Source | Notes |
 |---|---|---|
-| Hourly regional solar generation, 2022-2025 | Korea Power Exchange (KPX), via data.go.kr | Retrieved 2026-02-26 to 2026-05-16. Redistributed here for replication — see the notice at the top of this file. |
+| Hourly regional solar generation, 2022-2025 | Korea Power Exchange (KPX), via data.go.kr, dataset 15103243 | Retrieved 2026-02-26 to 2026-05-16. Redistributed under 이용허락범위 제한 없음, see `DATA_LICENSE.md`. |
+| Power trading results, 2022-2025 | Korea Power Exchange (KPX), via data.go.kr, dataset 15099766 | Same terms. Read only by `verify_provenance.py`. |
 | Demand and supply trajectories | 11th Basic Plan for Long-term Electricity Supply and Demand (MOTIE, 2025) | Official public document |
 | Provincial demand shares | KEPCO Big Data Centre, via data.go.kr | Transcribed into model constants |
 | Base network topology | PyPSA-KR (Kwak et al., 2025) | Third-party; not redistributed here |
@@ -199,7 +231,12 @@ trimmed to the minimum call path.
 
 If you use this code, please cite the paper and the underlying network model:
 
-> Kwak, et al. (2025). PyPSA-KR.
+> Jo, M., and Reiner, D. (2026). *[title to be finalised at submission]*.
+
+and the underlying network model:
+
+> Kwak, K., Son, W., Yang, Y., and Woo, J. (2025). PyPSA-Korea: an open-source energy system
+> model for planning Korea's sustainable energy transition. *Energy Reports*.
 
 Model built with [PyPSA](https://pypsa.org). We thank KPX EPSIS and the KEPCO Big Data Centre for
 the open-data APIs provided through data.go.kr.

@@ -852,7 +852,7 @@ def _solar_month_available(month, year=2024):
     """Verify the source file actually contains rows for (year, month).
 
     For 2024, the quarterly file (regional_solar_20240401_20240630.csv) only covers
-    Apr 2 - May 25; June reads from a separate fetched file. This check loads the
+    Apr 2 - May 31; June reads from a separate fetched file. This check loads the
     file once and greps for YYYYMM."""
     files = _solar_monthly_files(year)[f'{month:02d}']
     f = files[0]
@@ -1147,9 +1147,10 @@ SCENARIOS_CHERRY_PICK = [
 def _load_saved_scenario(cfg):
     """Rebuild a results dict from saved LMP + per-scenario caches if present."""
     name = cfg['name']
-    lmp_c = RESULTS / f'lmps_constrained_{name}.csv'
-    lmp_u = RESULTS / f'lmps_unconstrained_{name}.csv'
-    cache = RESULTS / f'scenario_cache_{name}.csv'
+    tag = scenario_tag()
+    lmp_c = RESULTS / f'lmps_constrained_{name}{tag}.csv'
+    lmp_u = RESULTS / f'lmps_unconstrained_{name}{tag}.csv'
+    cache = RESULTS / f'scenario_cache_{name}{tag}.csv'
     if not (lmp_c.exists() and lmp_u.exists() and cache.exists()):
         return None
     try:
@@ -1194,7 +1195,7 @@ def _save_scenario_cache(cfg, r_c, r_u):
         'solar_gen_u': r_u['solar_generation_total_mwh'],
         'load_shed_u': r_u['load_shedding_mwh'],
         'cost_u': r_u['total_cost'],
-    }]).to_csv(RESULTS / f'scenario_cache_{name}.csv', index=False)
+    }]).to_csv(RESULTS / f'scenario_cache_{name}{scenario_tag()}.csv', index=False)
 
 
 def run_scenario(cfg):
@@ -1274,8 +1275,12 @@ def run_scenario(cfg):
     r_u = extract_results(n_u, f"{name} unconstrained")
 
     if not r_c['lmps'].empty:
-        r_c['lmps'].to_csv(RESULTS / f'lmps_constrained_{name}.csv')
-        r_u['lmps'].to_csv(RESULTS / f'lmps_unconstrained_{name}.csv')
+        # Same no-overwrite rule as save_summaries: a sensitivity run must not
+        # silently replace the canonical nodal prices. A default run gets no
+        # suffix, so the headline filenames are unchanged.
+        tag = scenario_tag()
+        r_c['lmps'].to_csv(RESULTS / f'lmps_constrained_{name}{tag}.csv')
+        r_u['lmps'].to_csv(RESULTS / f'lmps_unconstrained_{name}{tag}.csv')
     _save_scenario_cache(cfg, r_c, r_u)
 
     return {'cfg': cfg, 'r_c': r_c, 'r_u': r_u}
@@ -1439,6 +1444,12 @@ def scenario_tag():
         parts.append('coal0')
     if os.environ.get('EPRG_NO_DSM', '') == '1':
         parts.append('nodsm')
+    elec = os.environ.get('EPRG_ELEC_SCALE')
+    if elec is not None and float(elec) != 1.0:
+        parts.append(f'elec{int(round(float(elec) * 100))}')
+    bbs = os.environ.get('EPRG_BACKBONE_SCALE')
+    if bbs is not None and float(bbs) != 1.0:
+        parts.append(f'bb{int(round(float(bbs) * 100))}')
     if LINK_LOSS_PER_100KM:
         parts.append(f'loss{LINK_LOSS_PER_100KM:g}'.replace('.', 'p'))
     yrs = os.environ.get('EPRG_FORECAST_YEARS')

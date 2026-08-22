@@ -73,3 +73,28 @@ The no-build (`grid == current`) rows are identical across every delivery scenar
 much of the build-out is delivered cannot change a world in which none of it is built. That
 identity is a useful self-check: if `grid_DEL75_LF50.csv` and `grid_DEL50_LF50.csv` disagree on
 any `current` row, something has gone wrong.
+
+
+## Non-AI demand sensitivity (added 2026-08)
+
+| File | Backs | Regenerate with |
+|---|---|---|
+| `scenario_matrix_forecast_2030_2040_elec0_annual.csv` | Appendix D, "No electrification" | `EPRG_ELEC_SCALE=0.0 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh` |
+| `scenario_matrix_forecast_2030_2040_elec200_annual.csv` | Appendix D, "Double electrification" | `EPRG_ELEC_SCALE=2.0 ...` |
+| `scenario_matrix_forecast_2030_2040_bb95_annual.csv` | Appendix D, "Backbone −5%" | `EPRG_BACKBONE_SCALE=0.95 ...` |
+| `scenario_matrix_forecast_2030_2040_bb105_annual.csv` | Appendix D, "Backbone +5%" | `EPRG_BACKBONE_SCALE=1.05 ...` |
+
+Each takes about 33 minutes. **Run them one at a time.** Two concurrent sweeps on a machine with
+less than about 8 GB thrash: measured throughput fell from 6.7 scenarios per minute solo to 2.3
+each when two ran together, so the pair took longer than running them in sequence.
+
+`analysis/sensitivity_table.py` assembles the whole appendix table from these files without
+re-solving anything. It looks in `results/` first and falls back to this directory, so it produces
+the complete table on a fresh checkout with nothing run.
+
+## A note on the two names for the annual rollup
+
+A default forecast run writes `scenario_matrix_forecast_2030_2040_annual.csv`. The authors' working
+copy relabels that same file to `grid_PLAN_LF50.csv`, recording the scenario in the name. The two
+are the same content. `cumulative_welfare.py` and `sensitivity_table.py` accept either, and fall
+back to this reference directory when neither is present.

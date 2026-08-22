@@ -76,8 +76,10 @@ DC_MAGNITUDE_BASIS = os.environ.get('EPRG_DC_BASIS', 'variant_a')
 DC_LOAD_FACTOR_KR = float(os.environ.get('EPRG_DC_LF', '0.50'))
 
 # =============================================================================
-# 11th BPLE OFFICIAL DEMAND BACKBONE  [OFFICIAL: 제11차 전력수급기본계획,
-# MOTIE 공고 제2025-169호, 2025-02-21; full plan pp.15/20-22/29]
+# 11th BPLE OFFICIAL DEMAND BACKBONE  [OFFICIAL: 제11차 전력수급기본계획 수정 공고(2024-2038),
+# 산업통상자원부 공고 제2025-238호. This is the amended notice, and it is the PDF actually read
+# in this repo; it supersedes the original 제2025-169호 (2025-02-21) that an earlier comment cited.
+# Demand pages: 기준수요 p.19, 분야별 기준수요 p.20, 목표수요 p.33.]
 #
 # DESIGN (2026-07): this paper is not about demand forecasting. We therefore ADOPT the official
 # BPLE demand path for every sector EXCEPT the two that ARE our research object — data centres and
@@ -146,11 +148,33 @@ def bple_dsm_rate(year):
     return (base - target) / base if base else 0.0
 
 
+# NON-AI DEMAND SENSITIVITY (2026-08). David asked whether the result survives a different
+# path for the sectors we do NOT model bottom-up. Two knobs, both defaulting to the plan.
+#
+# 1. EPRG_ELEC_SCALE scales the plan's own electrification line (전기화), which is the
+#    transport and heat electrification block: the plan's non-AI additional demand.
+#    [SOURCED — 제11차 전력수급기본계획, 산업통상자원부 공고 제2025-238호, p.20,
+#     "분야별 기준수요 전망", 전기화 column. TWh increments over the econometric trend.]
+#    0.0 removes the block entirely, 2.0 doubles it. The band therefore widens with the
+#    horizon, 1.3% of base demand at 2030 against 8.6% at 2038, which matches how demand
+#    forecast uncertainty actually behaves.
+# 2. EPRG_BACKBONE_SCALE scales the whole non-AI backbone by a flat factor. The 0.95/1.05
+#    band is anchored to the observed revision between the 10th and 11th Plans at their
+#    common year 2036: target demand 591.1 -> 619.0 TWh, +4.72%, i.e. one planning cycle's
+#    realised forecast error. [FACT-WEB — KEEI KESIS summary of the 11th Plan.]
+BPLE_ELEC_TWH = {2025: 1.2, 2027: 2.8, 2030: 8.4, 2036: 43.8, 2038: 63.0}   # 2040 by terminal slope
+ELEC_SCALE = float(os.environ.get('EPRG_ELEC_SCALE', '1.0'))
+BACKBONE_SCALE = float(os.environ.get('EPRG_BACKBONE_SCALE', '1.0'))
+
+
 def bple_backbone_mw(year):
     """BPLE demand EXCLUDING the plan's own DC + semiconductor line items (avg MW, post-DSM).
     Net-out is on the BASE (기준수요) basis, where the DC/semi TOTALS are published."""
     base = _interp_twh(BPLE_BASE_TWH, year)
     residual_base = base - _interp_twh(BPLE_DC_TWH, year) - _interp_twh(BPLE_SEMI_TWH, year)
+    if ELEC_SCALE != 1.0:
+        residual_base += (ELEC_SCALE - 1.0) * _interp_twh(BPLE_ELEC_TWH, year)
+    residual_base *= BACKBONE_SCALE
     return _twh_to_mw(residual_base * (1 - bple_dsm_rate(year)))
 
 # === 2025 HARD ANCHOR ===
