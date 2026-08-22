@@ -1,4 +1,6 @@
-# The Welfare Cost of Korea's Spatial Electricity Mismatch — replication package
+# Transmission, Siting, and the Welfare Cost of AI-Era Electricity Demand in Korea
+
+*Replication package.*
 
 Replication code and data for the paper's dispatch model. Running it reproduces the welfare
 costs, the value of the announced transmission build-out, and the siting and sensitivity results
@@ -16,9 +18,7 @@ reported in Tables 5 through 8.
 >
 > Data terms are set out in [`DATA_LICENSE.md`](DATA_LICENSE.md). The two redistributed datasets
 > each declare 이용허락범위 제한 없음 on their data.go.kr page, which permits redistribution.
->
-> **One item still needs the authors' decision before release:** `LICENSE` currently contains the
-> MIT licence. Confirm or change it, then delete this line.
+> The code is released under the MIT licence, see `LICENSE`.
 
 ---
 
@@ -229,14 +229,18 @@ trimmed to the minimum call path.
 
 ## Citation
 
-If you use this code, please cite the paper and the underlying network model:
+If you use this code, please cite the paper:
 
-> Jo, M., and Reiner, D. (2026). *[title to be finalised at submission]*.
+> Jo, Manseok, and David Reiner. 2026. “Transmission, Siting, and the Welfare Cost of AI-Era
+> Electricity Demand in Korea.” Working paper.
 
 and the underlying network model:
 
-> Kwak, K., Son, W., Yang, Y., and Woo, J. (2025). PyPSA-Korea: an open-source energy system
-> model for planning Korea's sustainable energy transition. *Energy Reports*.
+> Kwak, Kyuil, Woojin Son, YeHa Yang, and JongRoul Woo. 2025. “PyPSA-Korea: An Open-Source Energy
+> System Model for Planning Korea's Sustainable Energy Transition.” *Energy Reports*.
+
+Update the first entry when the paper is placed. If this repository is archived to Zenodo, add the
+DOI here and in the paper's data availability statement so the two point at each other.
 
 Model built with [PyPSA](https://pypsa.org). We thank KPX EPSIS and the KEPCO Big Data Centre for
 the open-data APIs provided through data.go.kr.

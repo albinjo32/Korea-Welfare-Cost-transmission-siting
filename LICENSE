@@ -23,6 +23,8 @@ SOFTWARE.
 ---
 
 NOTE ON DATA: this licence covers the code in `analysis/` only. The data in
-`raw/` and `data/` originates with the Korea Power Exchange, the KEPCO Big Data
-Centre, and MOTIE, and is redistributed for replication purposes. Those
-datasets carry their own terms — see README.md.
+`raw/` and `data/` originates with the Korea Power Exchange and MOTIE, and is
+redistributed for replication purposes. The two redistributed KPX datasets each
+declare 이용허락범위 제한 없음, no restriction on use, on their data.go.kr page.
+Per-dataset terms, attribution, and what is deliberately not redistributed are
+set out in DATA_LICENSE.md.
