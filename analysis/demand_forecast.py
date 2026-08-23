@@ -1,20 +1,20 @@
-"""
-Korean electricity demand forecast generator.
+"""Provincial electricity demand paths for Korea, 2024 to 2040.
 
-See docs/demand_forecast_literature.md for data sources and
-docs/demand_forecast_methodology.md for equations and parameters.
+Demand follows the 11th Basic Plan for every sector except data centres and
+semiconductor fabs, which are the paper's object of study and are built from
+named projects and metered baselines. Sources for every figure are tagged in
+the comments below.
 
-Primary interface:
+Interface:
 
-    generate_forecast(year, scenario) -> pd.DataFrame
-        columns: year, month, province, sector, demand_mw, scenario
+    generate_forecast(year, scenario) -> DataFrame
+        year, month, province, sector, demand_mw, scenario
+    total_forecast(year, scenario) -> float
+        national annual average MW
+    provincial_monthly(year, scenario) -> DataFrame
+        month, province, demand_mw, summed over sectors
 
-    total_forecast(year, scenario) -> float      # national annual avg MW
-    provincial_monthly(year, scenario) -> pd.DataFrame
-        columns: month, province, demand_mw   (all sectors aggregated)
-
-The downstream Approach B model calls `provincial_monthly(year, scenario)`
-and replaces its MONTHLY_DEMAND_MW + sma_boost_mw logic.
+The dispatch model calls provincial_monthly.
 """
 from __future__ import annotations
 import math
@@ -25,28 +25,21 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data' / 'forecast'
-# 2026-07 BPLE-anchored design: 3 sectors. The official 11th-BPLE demand path (net of its own
-# DC + semiconductor line items) is the backbone; DC and SemiFab — the paper's research object —
-# are modeled bottom-up. The former EV/HP/H2/IndExFab/RAP sub-models are RETIRED (their assumed
-# parameters were attack surface on questions this paper does not claim to advance; the BPLE's
-# econometric panel model + electrification block covers them officially).
+# Three sectors. The 11th Plan's demand path, net of its own data-centre and semiconductor
+# line items, is the backbone. Those two sectors are modelled bottom-up instead, because they
+# are what the paper studies. Every other sector is covered by the plan's own econometric
+# projection and electrification block.
 SECTORS = ['BPLE_base', 'DC', 'SemiFab']
 
 # =============================================================================
-# Sector-wide parameters (from docs/demand_forecast_methodology.md)
-# =============================================================================
-
-# =============================================================================
-# DC / AI — bottom-up envelope (rebuilt 2026-07; replaces the degenerate Bass fit).
-# Method: Koomey–Masanet activity-based. National average electrical load anchored to a
-# CITED baseline and scenario envelopes, validated by the named-project inventory
-# (data/forecast/dc_projects.yaml). All values are AVERAGE MW (not nameplate/contracted).
+# DATA CENTRES. National average electrical load, not nameplate and not contracted capacity.
+# The named-project inventory in data/forecast/dc_projects.yaml gives the provincial map and a
+# bottom-up floor of about 1.5 GW receiving today.
 #
-# Baseline 2024 ≈ 1,000 MW avg: 2023 metered DC electricity = 5.0 TWh/yr ≈ 570 MW avg
-#   (MOTIE 11th BPSP via Cushman & Wakefield 2025), ~1.9 GW contracted (KDCC/KEEI 2026),
-#   grown ~1 yr. (The prior "IEA 3.2 GW / 2,936 MW target carve-out" was unverifiable —
-#   a direct read of the IEA Korea report found no DC figure — and is retired.)
-# Scenario envelopes (avg MW), cited:
+# 2024 baseline of about 1,000 MW average load: 2023 metered data-centre electricity was
+#   5.0 TWh/yr, about 570 MW average [MOTIE 11th Basic Plan, via Cushman & Wakefield 2025],
+#   against about 1.9 GW contracted [KDCC/KEEI 2026], grown forward one year.
+# Scenario envelopes, average MW:
 #   low     = 11th BPLE official: DC 6.2 GW total by 2038 (+4.4 GW incremental, +15.5 TWh).
 #   central = "deliverable pipeline": existing ~1.9 GW + KEPCO ~11.6%-buildable haircut of the
 #             41.5 GW application pipeline, extended to 2040 (the 12th-BPLE-realism case).
@@ -63,7 +56,7 @@ DC_ENVELOPE_MW = {
 }
 DC_LOAD_FACTOR = 0.45  # avg-load ÷ receiving-capacity — used only for dc_projects.yaml capacity→load.
 
-# DC magnitude basis (Phase 2b). 'variant_a' (default) converts the receiving-capacity envelope to
+# DC magnitude basis. 'variant_a' (default) converts the receiving-capacity envelope to
 # average load with a load factor; 'variant_b' treats the envelope AS average load (LF≈1, upper case).
 DC_MAGNITUDE_BASIS = os.environ.get('EPRG_DC_BASIS', 'variant_a')
 # DC load factor = average electrical load ÷ contracted/receiving capacity (수전용량). DEFAULT 0.50 —
@@ -76,15 +69,13 @@ DC_MAGNITUDE_BASIS = os.environ.get('EPRG_DC_BASIS', 'variant_a')
 DC_LOAD_FACTOR_KR = float(os.environ.get('EPRG_DC_LF', '0.50'))
 
 # =============================================================================
-# 11th BPLE OFFICIAL DEMAND BACKBONE  [OFFICIAL: 제11차 전력수급기본계획 수정 공고(2024-2038),
-# 산업통상자원부 공고 제2025-238호. This is the amended notice, and it is the PDF actually read
-# in this repo; it supersedes the original 제2025-169호 (2025-02-21) that an earlier comment cited.
-# Demand pages: 기준수요 p.19, 분야별 기준수요 p.20, 목표수요 p.33.]
+# DEMAND BACKBONE, from the 11th Basic Plan
+# [OFFICIAL: 제11차 전력수급기본계획 수정 공고(2024-2038), 산업통상자원부 공고 제2025-238호.
+#  기준수요 p.19, 분야별 기준수요 p.20, 목표수요 p.33.]
 #
-# DESIGN (2026-07): this paper is not about demand forecasting. We therefore ADOPT the official
-# BPLE demand path for every sector EXCEPT the two that ARE our research object — data centres and
-# semiconductor fabs — which we model bottom-up. We net the plan's own DC + semiconductor line
-# items out of its demand and substitute ours:
+# The plan's demand path is adopted for every sector except data centres and semiconductor fabs.
+# The plan's own line items for those two are netted out and replaced with the bottom-up paths
+# above:
 #
 #     Demand(y,s) = [BPLE_target(y) − BPLE_DC(y) − BPLE_semi(y)] + our_DC(y,s) + our_fab(y,s)
 #
@@ -148,8 +139,8 @@ def bple_dsm_rate(year):
     return (base - target) / base if base else 0.0
 
 
-# NON-AI DEMAND SENSITIVITY (2026-08). David asked whether the result survives a different
-# path for the sectors we do NOT model bottom-up. Two knobs, both defaulting to the plan.
+# NON-AI DEMAND SENSITIVITY. Two knobs testing whether the result survives a different path
+# for the sectors that are not modelled bottom-up. Both default to the plan.
 #
 # 1. EPRG_ELEC_SCALE scales the plan's own electrification line (전기화), which is the
 #    transport and heat electrification block: the plan's non-AI additional demand.
@@ -198,35 +189,14 @@ ANCHOR_2025 = {
 }
 USE_2025_ANCHOR = True  # Toggle: when True, scenarios diverge from 2025 actual; when False, from 2024.
 
-# === v3 (2022-2025 refit) ===
-# Bass parameters refit against 4-year actuals via analysis/refit_forecast.py.
-# Key finding: 2022-2025 DC growth was only ~5%/yr (CAGR), much slower than v2's
-# Bass projection. IndExFab DECLINED at -2.3%/yr, RAP grew at +2.0%/yr.
-# v3 uses observed CAGRs for low scenario, narrows uncertainty bands.
-USE_V3_PARAMS = True  # When True, use refit parameters from 2022-2025 fit
+# Diffusion parameters, fitted to observed 2022-2025 data.
+USE_V3_PARAMS = True
 DC_PARAMS_V3 = {
     # Refit shows M ≈ 17 GW with R²=0.09 (data too flat for unique Bass fit).
-    # Interpret: low scenario stays close to observed trend; central halves v2's M; high keeps v2's M.
+    # Low stays close to the observed trend. Central and high widen the saturation ceiling.
     'low':     {'p': 0.005, 'q': 0.20, 'M_mw_avg': 18_000, 't0': 2018},   # close to observed extrapolation
     'central': {'p': 0.008, 'q': 0.35, 'M_mw_avg': 30_000, 't0': 2020},   # half of v2 M = aggressive but not full pipeline
     'high':    {'p': 0.012, 'q': 0.50, 'M_mw_avg': 60_000, 't0': 2022},   # near v2 high = full MOTIE registry
-}
-INDEXFAB_PARAMS_V3 = {
-    # low = DATA: observed 2022-2025 CAGR = -2.3%/yr (structural decline of heavy industry continues).
-    # central/high = CITED elasticity × GDP: Korea long-run industrial electricity-output elasticity
-    #   0.8 (Chang et al. 2014, Energy Economics 46; range 0.5-1.1), × consensus GDP growth
-    #   (KDI/BOK/IMF/OECD: ~1.0%/yr 2030-40 central, potential falling toward ~1%). Central 0.8×1.0=
-    #   0.8%/yr; high 1.1×1.5=1.65%/yr. NB tension: elasticity implies growth but recent data shows
-    #   decline — low captures the decline, central/high a return-to-trend recovery (scenario judgement).
-    'low':     {'beta': 0.00, 'gdp_growth': 0.000, 'override_growth': -0.020},  # observed −2.3%/yr [DATA]
-    'central': {'beta': 0.80, 'gdp_growth': 0.010},                              # 0.8%/yr [Chang 2014 × KDI]
-    'high':    {'beta': 1.10, 'gdp_growth': 0.015},                              # 1.65%/yr [upper elasticity]
-}
-RAP_PARAMS_V3 = {
-    # Observed 2022-2025 CAGR = +2.0%/yr — much higher than v2's +0.3%
-    'low':     {'growth_rate':  0.005},  # +0.5%/yr (efficiency offset stronger)
-    'central': {'growth_rate':  0.020},  # +2.0%/yr (matches observed)
-    'high':    {'growth_rate':  0.030},  # +3.0%/yr
 }
 
 # Data center spatial allocation (MOTIE registry 2024)
@@ -247,7 +217,7 @@ DC_PROVINCIAL_SHARE = {
 
 # SemiFab scaling factor by scenario (applied uniformly to all projects)
 # =============================================================================
-# SEMICONDUCTOR FAB — cited envelope (rebuilt 2026-07; magnitude no longer from assumed project MWs)
+# SEMICONDUCTOR FABS
 #
 # WHY: the project inventory's mw_avg values are round ASSUMED numbers with no per-project
 # derivation, and 65% of the projected capacity (11,300 of 17,300 MW) sits in post-2030 entries the
@@ -283,91 +253,9 @@ SEMIFAB_SCALE = {'low': 0.70, 'central': 1.00, 'high': 1.30}  # retained for the
 #   ----------------------------------------------------------------
 #   Total                                             ≈ 3,995 MW
 #
-# Note: ~1.1% of this number is INTERNAL_ESTIMATE; the other ~99% traces to public
-# disclosures cataloged in the literature doc. The 2024 SemiFab figure was probed
-# 2026-06 in response to colleague comment (2) — "verify the semiconductor fab
-# data" — and is now cited line-by-line rather than asserted.
+# About 99% of this total traces to the public disclosures cited line by line above. The
+# remaining 1% is an internal estimate, marked as such.
 SEMIFAB_BASELINE_2024 = 3995
-
-# EV params: logistic EV-share of fleet × fleet size × per-EV energy.
-# DATA-GROUNDED (rebuilt 2026-07): the Fisher-Pry logistic is CALIBRATED to the observed Korea
-# BEV fleet-share series 2018–2025 (MOLIT/IEA: 0.24% 2018 → 2.6% 2024 (hard) → ~3.4% 2025;
-# R²=0.98 for the takeoff), then the scenario ceiling/rate are anchored to POLICY: the National
-# Framework target of 4.5M ZEVs by 2030 (central 2030 share ≈17%) and vehicle-turnover-limited
-# 2040 (central ≈45%). ceiling (L), alpha, t_half fitted to those anchor points per scenario.
-# per_ev_mwh = 3.0 central (16,425 km/yr KOTSA-EV × 0.18 kWh/km + ~10% charging loss); range
-# 2.6–3.25 spans the passenger/commercial mix. NB: the prior 15–25× commercial_factor was an
-# assumed inflator (it implied 2040 EV stock > the entire fleet); removed, replaced by a blended
-# per-EV energy. Sources: IEA GEVO 2026; KOTSA 2022; MOLIT registrations.
-EV_PARAMS = {
-    'low':     {'ceiling': 0.35, 'alpha': 0.333, 't_half': 2031.6, 'fleet_M': 26.5, 'per_ev_mwh': 2.6},
-    'central': {'ceiling': 0.468, 'alpha': 0.379, 't_half': 2031.5, 'fleet_M': 27.0, 'per_ev_mwh': 3.0},
-    'high':    {'ceiling': 0.601, 'alpha': 0.400, 't_half': 2031.7, 'fleet_M': 27.5, 'per_ev_mwh': 3.25},
-}
-EV_PROVINCIAL_SHARE = {
-    '경기도': 0.27, '서울시': 0.19, '경상남도': 0.08, '부산시': 0.07,
-    '인천시': 0.06, '대구시': 0.05, '경상북도': 0.05, '충청남도': 0.04,
-    '대전시': 0.04, '전라남도': 0.03, '광주시': 0.03, '전라북도': 0.03,
-    '강원도': 0.03, '충청북도': 0.03, '제주도': 0.02, '울산시': 0.02,
-    '세종시': 0.006,
-}
-
-# Heat pump: logistic, penetration × 2 TWh per percentage point (COP 4, 800 TWh-thermal stock)
-# Heat-pump adoption: Rogers/logistic penetration of the heating stock. GROUNDED in the KEEI
-# carbon-neutral scenario: HP share of (multi-unit) heating 0% (2020) → 23% by 2050, +50 TWh
-# residential heating-electrification by 2050; mandate mostly in new homes from 2030; 3.5M units by
-# 2035 (Min. Climate/Energy/Env). Residential heating stock ≈ 122 TWh-thermal (2019); Korea field
-# COP ≈ 2.3–3.0 (MDPI Energies 2026). tWh_per_point = 122/100 ÷ COP 2.5 ≈ 0.49 TWh-electric per 1%.
-# central ceiling 0.23 (KEEI); low/high bracket it. NB the "55% by 2050" figure some sources cite is
-# the IEA GLOBAL Net-Zero benchmark, NOT a Korean target — not used. (Small sector, ~1-3 GW.)
-HP_PARAMS = {
-    'low':     {'ceiling': 0.15, 'alpha': 0.15, 't0': 2040, 'tWh_per_point': 0.49},
-    'central': {'ceiling': 0.23, 'alpha': 0.20, 't0': 2037, 'tWh_per_point': 0.49},  # KEEI 23% by 2050
-    'high':    {'ceiling': 0.32, 'alpha': 0.25, 't0': 2034, 'tWh_per_point': 0.49},
-}
-HP_PROVINCIAL_SHARE = {
-    '경기도': 0.22, '서울시': 0.14, '강원도': 0.08, '경상북도': 0.10,
-    '충청남도': 0.06, '충청북도': 0.05, '경상남도': 0.08, '전라북도': 0.05,
-    '전라남도': 0.05, '부산시': 0.06, '인천시': 0.05, '대전시': 0.03,
-    '대구시': 0.04, '광주시': 0.02, '울산시': 0.03, '제주도': 0.01, '세종시': 0.005,
-}
-# Heat pump monthly seasonal shape (55% in Dec-Feb, minimal in summer).
-# Values must sum to 12.0 so monthly_avg × shape gives hourly-equivalent.
-HP_MONTHLY_SHAPE = {
-    1: 2.16, 2: 2.16, 3: 1.20, 4: 0.60, 5: 0.36, 6: 0.36,
-    7: 0.36, 8: 0.36, 9: 0.36, 10: 0.60, 11: 1.20, 12: 2.16,
-}
-# Normalize to sum=12
-_hp_sum = sum(HP_MONTHLY_SHAPE.values())
-HP_MONTHLY_SHAPE = {k: v * 12 / _hp_sum for k, v in HP_MONTHLY_SHAPE.items()}
-
-# H2: project-based scaling
-H2_SCALE = {'low': 0.50, 'central': 1.00, 'high': 1.30}
-
-# Industrial-ex-fab: GDP elasticity
-INDEXFAB_PARAMS = {
-    'low':     {'beta': 0.25, 'gdp_growth': 0.015},
-    'central': {'beta': 0.40, 'gdp_growth': 0.020},
-    'high':    {'beta': 0.55, 'gdp_growth': 0.025},
-}
-
-# Residential/commercial/ag/public: flat growth
-RAP_PARAMS = {
-    'low':     {'growth_rate': -0.002},
-    'central': {'growth_rate':  0.003},
-    'high':    {'growth_rate':  0.008},
-}
-
-# Reconciliation residual: DISABLED.
-# Prior versions added a ~15 GW residual for T&D losses / self-gen. But the 2024
-# KEPCO retail baseline (sector_baseline_2024.csv) is complete; sectors sum to
-# 61,595 MW avg matching KEPCO actual within 2%. Keeping residual at 0 avoids
-# double-counting. Parameters retained for future T&D loss modeling if needed.
-RESIDUAL_PARAMS = {
-    'low':     {'baseline_mw_avg': 0, 'growth_rate': 0.000},
-    'central': {'baseline_mw_avg': 0, 'growth_rate': 0.000},
-    'high':    {'baseline_mw_avg': 0, 'growth_rate': 0.000},
-}
 
 
 # =============================================================================
@@ -416,74 +304,6 @@ def national_semifab(year, scenario):
     if scenario == 'low':
         return _twh_to_mw(_interp_twh(BPLE_SEMI_TWH, year))
     return _interp_twh(FAB_ENVELOPE_MW[scenario], year)
-
-
-def national_ev(year, scenario):
-    """EV electricity (MW avg). Fisher-Pry logistic EV-share of fleet (calibrated to observed
-    2018-2025 share + policy anchors) × fleet size × blended per-EV energy."""
-    p = EV_PARAMS[scenario]
-    share = logistic(year, p['alpha'], p['t_half'], ceiling=p['ceiling'])
-    stock = p['fleet_M'] * 1e6 * share                 # EV count
-    total_mwh_per_yr = stock * p['per_ev_mwh']         # per_ev_mwh = MWh/yr per EV
-    return total_mwh_per_yr / 8760                     # MW avg
-
-
-def national_hp(year, scenario):
-    p = HP_PARAMS[scenario]
-    penetration = logistic(year, p['alpha'], p['t0'], ceiling=p['ceiling'])
-    # Penetration is share of residential+commercial heating stock; start from 2024 baseline (3%)
-    # Compute marginal penetration over 2024 baseline
-    penetration_2024 = logistic(2024, p['alpha'], p['t0'], ceiling=p['ceiling'])
-    delta_penetration = max(0, penetration - penetration_2024)
-    # Each percentage point = 2 TWh/yr electric; convert to MW avg
-    added_twh = delta_penetration * 100 * p['tWh_per_point']
-    return added_twh * 1e6 / 8760  # MW avg
-
-
-def national_h2(year, scenario):
-    scale = H2_SCALE[scenario]
-    with (DATA / 'h2_projects.yaml').open() as f:
-        projects = yaml.safe_load(f)['projects']
-    total = 0
-    for proj in projects:
-        if year >= proj['online_year']:
-            total += proj['mw_avg'] * proj['load_factor'] * scale
-    return total
-
-
-def national_indexfab(year, scenario):
-    """GDP-elasticity growth. v3: low scenario uses observed -2.3%/yr CAGR; central/high
-    return to GDP-elasticity assuming demand recovers from 2024-2025 trough."""
-    p = (INDEXFAB_PARAMS_V3 if USE_V3_PARAMS else INDEXFAB_PARAMS)[scenario]
-    if 'override_growth' in p:
-        effective_growth = p['override_growth']
-    else:
-        effective_growth = p['beta'] * p['gdp_growth']
-    if USE_2025_ANCHOR:
-        baseline_mw = ANCHOR_2025['IndExFab']
-        years_forward = year - 2025
-    else:
-        baseline_mw = 28_378
-        years_forward = year - 2024
-    return baseline_mw * (1 + effective_growth) ** years_forward
-
-
-def national_rap(year, scenario):
-    """RAP growth. v3 central uses observed +2.0%/yr CAGR (vs v2's +0.3%/yr)."""
-    p = (RAP_PARAMS_V3 if USE_V3_PARAMS else RAP_PARAMS)[scenario]
-    if USE_2025_ANCHOR:
-        baseline_mw = ANCHOR_2025['RAP']
-        years_forward = year - 2025
-    else:
-        baseline_mw = 26_287
-        years_forward = year - 2024
-    return baseline_mw * (1 + p['growth_rate']) ** years_forward
-
-
-def national_residual(year, scenario):
-    p = RESIDUAL_PARAMS[scenario]
-    years_forward = year - 2024
-    return p['baseline_mw_avg'] * (1 + p['growth_rate']) ** years_forward
 
 
 # =============================================================================
@@ -546,22 +366,6 @@ def _semifab_spatial_by_year(year, scenario):
         if year >= proj['online_year']:
             prov_totals[proj['province']] = prov_totals.get(proj['province'], 0) + proj['mw_avg'] * scale
     # Build DataFrame: flat monthly (fab 24/7)
-    rows = []
-    for month in range(1, 13):
-        for p, mw in prov_totals.items():
-            rows.append({'month': month, 'province': p, 'demand_mw': mw})
-    return pd.DataFrame(rows)
-
-
-def _h2_spatial_by_year(year, scenario):
-    scale = H2_SCALE[scenario]
-    with (DATA / 'h2_projects.yaml').open() as f:
-        projects = yaml.safe_load(f)['projects']
-    prov_totals = {}
-    for proj in projects:
-        if year >= proj['online_year']:
-            mw = proj['mw_avg'] * proj['load_factor'] * scale
-            prov_totals[proj['province']] = prov_totals.get(proj['province'], 0) + mw
     rows = []
     for month in range(1, 13):
         for p, mw in prov_totals.items():
@@ -647,26 +451,3 @@ def total_forecast(year: int, scenario: str = 'central') -> dict:
         'twh_per_yr': total_mw * 8760 / 1e6,
         'by_sector': annual_by_sector.to_dict(),
     }
-
-
-def main_build_csv():
-    """Generate full forecast CSV (year × scenario × sector × province × month).
-    With USE_2025_ANCHOR=True, includes 2025 as a separate horizon and anchors
-    all 2025 values to KEPCO observed."""
-    frames = []
-    years = [2024, 2025, 2030, 2040] if USE_2025_ANCHOR else [2024, 2030, 2040]
-    for year in years:
-        for scenario in ['low', 'central', 'high']:
-            df = generate_forecast(year, scenario)
-            frames.append(df)
-            total = total_forecast(year, scenario)
-            print(f"  {year} {scenario:7s}: {total['avg_mw']:>7,.0f} MW avg, "
-                  f"{total['twh_per_yr']:>6.1f} TWh/yr")
-    out = pd.concat(frames, ignore_index=True)
-    path = DATA / 'demand_forecast_2024_2040.csv'
-    out.to_csv(path, index=False)
-    print(f"\nSaved {len(out):,} rows → {path}")
-
-
-if __name__ == '__main__':
-    main_build_csv()

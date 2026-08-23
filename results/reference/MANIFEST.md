@@ -22,9 +22,9 @@ All runs use the default parameters unless the command sets an environment varia
 
 | File | Backs | Command |
 |---|---|---|
-| `loss_sweep_table7_corrected.json` | Table 7, rows 2025/2030/2040 | `python analysis/loss_sweep_table7.py` |
-| `loss_2035.json` | Table 7, the 2035 rows | `python analysis/loss_2035.py` |
-| `loss_vgrid_fix.json` | Table 7, value-of-build-out column at 2040 | `python analysis/loss_vgrid_fix.py` |
+| `loss_table7_levels.json` | Table 7, rows 2025/2030/2040 | `python analysis/loss_table7_levels.py` |
+| `loss_table7_2035.json` | Table 7, the 2035 rows | `python analysis/loss_table7_2035.py` |
+| `loss_table7_value_of_grid.json` | Table 7, value-of-build-out column at 2040 | `python analysis/loss_table7_value_of_grid.py` |
 
 ## Table 8 and the VoLL band
 

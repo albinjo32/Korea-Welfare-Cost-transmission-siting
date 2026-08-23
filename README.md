@@ -60,9 +60,9 @@ python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --f
 python analysis/approach_b_pypsa_counterfactual.py --mode siting --fresh
 
 # Loss sensitivity — Table 7
-python analysis/loss_sweep_table7.py
-python analysis/loss_2035.py          # the 2035 row
-python analysis/loss_vgrid_fix.py     # value-of-grid column
+python analysis/loss_table7_levels.py           # 2025, 2030 and 2040 rows
+python analysis/loss_table7_2035.py             # 2035 rows
+python analysis/loss_table7_value_of_grid.py    # value-of-build-out column at 2040
 
 # Cumulative and discounted cost, 2025-2040. Reads the annual rollup, no re-solve.
 python analysis/cumulative_welfare.py

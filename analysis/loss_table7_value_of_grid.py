@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Corrected value-of-HVDC for Table 7: C(current) - C(fast) on the CONSTRAINED solves,
-with NO frictionless benchmark (the benchmark does not cancel under losses, so W_cur - W_fast
-is contaminated). Constrained-only, for the 2040 rows where value of HVDC is nonzero, at
-loss = 0.0 and 0.005. Validates lossless against the main sweep (2040 low 5,217.2, central 6,115.9).
+"""Table 7, the value-of-build-out column at 2040.
+
+Computed as C(base) - C(built) on the constrained solves, with no frictionless benchmark. The
+benchmark is grid-independent only when the model is lossless, so under losses the two must be
+differenced directly rather than through the welfare levels. At a per-corridor loss of 0.0 and
+of 0.005 per 100 km.
+
+Out: results/loss_table7_value_of_grid.json
 """
 import sys, os, json
 os.environ['EPRG_FRESH'] = '1'
@@ -55,9 +59,9 @@ def main():
             res[f'{loss}|{label}'] = dict(v_grid_bkrw=v, spread=sc)
             print(f">>> {label} loss={loss}: V_grid(C_cur-C_fast)={v:,.1f} B KRW  spread={sc:.1f}",
                   flush=True)
-    with open(os.path.join(str(m.RESULTS), 'loss_vgrid_fix.json'), 'w') as f:
+    with open(os.path.join(str(m.RESULTS), 'loss_table7_value_of_grid.json'), 'w') as f:
         json.dump(res, f, indent=2)
-    print('saved results/loss_vgrid_fix.json')
+    print('saved results/loss_table7_value_of_grid.json')
 
 
 if __name__ == '__main__':

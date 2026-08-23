@@ -19,3 +19,5 @@ __pycache__/
 .venv/
 .DS_Store
 *:Zone.Identifier
+results/cumulative_welfare.json
+results/sensitivity_table.csv

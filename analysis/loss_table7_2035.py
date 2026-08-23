@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Table 7, 2035 rows: value of HVDC = C(current) - C(fast) on constrained solves, plus the
-SMA-south spread, at loss = 0.0 and 0.005. Constrained-only (correct baseline-free method)."""
+"""Table 7, the 2035 rows.
+
+Value of the build-out as C(base) - C(built) on the constrained solves, with the Seoul-Jeonnam
+spread, at a per-corridor loss of 0.0 and of 0.005 per 100 km.
+
+Out: results/loss_table7_2035.json
+"""
 import sys, os, json
 os.environ['EPRG_FRESH'] = '1'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,9 +55,9 @@ def main():
             Cf, _ = annual(year, scen, 'fast')
             res[f'{loss}|{label}'] = dict(v_grid_bkrw=(Cc - Cf) / 10.0, spread=sc)
             print(f">>> {label} loss={loss}: V_grid={(Cc-Cf)/10.0:,.1f} B KRW  spread={sc:.1f}", flush=True)
-    with open(os.path.join(str(m.RESULTS), 'loss_2035.json'), 'w') as f:
+    with open(os.path.join(str(m.RESULTS), 'loss_table7_2035.json'), 'w') as f:
         json.dump(res, f, indent=2)
-    print('saved results/loss_2035.json')
+    print('saved results/loss_table7_2035.json')
 
 
 if __name__ == '__main__':

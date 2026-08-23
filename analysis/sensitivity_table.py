@@ -56,7 +56,7 @@ CASES = [
     # constrained and the built-grid welfare are measured against a LOSSLESS benchmark, and the
     # HVDC corridors themselves incur losses the benchmark does not, so the naive difference of
     # the two levels is 202.1 B KRW and is NOT the value of the grid. Table 7 reports the value of
-    # the grid under losses as 6,061.0 B KRW, computed on a consistent basis by loss_vgrid_fix.py.
+    # the grid under losses as 6,061.0 B KRW, computed on a consistent basis by loss_table7_value_of_grid.py.
     ('Network losses 0.5% per 100 km',  'grid_LOSS_LF50_2040.csv',                'metric convention'),
     ('HVDC delivered at 75%',           'grid_DEL75_LF50.csv',                    'grid'),
     ('HVDC delivered at 50%',           'grid_DEL50_LF50.csv',                    'grid'),

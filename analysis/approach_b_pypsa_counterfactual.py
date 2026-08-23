@@ -96,10 +96,8 @@ PROVINCES = list(PROVINCE_COORDS.keys())
 # capacity (154 kV is local sub-transmission; summing it overstates NTC), PLUS a 154 kV
 # connectivity floor so embedded metros (Daejeon, Daegu) are not stranded. Jeju is HVDC-
 # only (island); Bukdangjin–Godeok HVDC folded into Gyeonggi–Chungnam [FACT-WEB].
-# Replaces the hand-picked 23-corridor set, which under-connected inland provinces
-# (Chungbuk 900 MW vs a real ~34 GW) — a topology artifact the old generation estimates
-# had masked. Regenerate with EPRG_MIN_KV to vary the bulk threshold (sensitivity).
-# See results/transmission_corridors_derived.csv and ledger §4b.
+# Derived from the full multi-voltage network rather than hand-picked, so inland provinces
+# carry their real transfer capability.
 TRANSMISSION_LINKS = [
     ('충청남도', '충청북도', 21700, 37),
     ('경기도', '충청남도', 12800, 44),  # incl +3000 Bukdangjin–Godeok HVDC [FACT-WEB]
@@ -132,12 +130,12 @@ TRANSMISSION_LINKS = [
 
 # [SOURCED — 제11차 장기 송변전설비계획 (11th Long-term Transmission Plan, 2025), HVDC 신규·지속사업 목록]
 # The plan's HVDC "energy highways" carry southern/eastern generation to the Seoul metropolitan area.
-# NB Bukdangjin–Godeok (±500 kV, 3 GW) was COMPLETED in 2024 and is already folded into the current
-# Gyeonggi–Chungnam corridor (see TRANSMISSION_LINKS) — it is NOT a fast-grid addition (removing the
-# earlier double-count). The fast grid is the ~16 GW of still-to-build West/East Coast + SMA corridors.
+# Bukdangjin-Godeok (±500 kV, 3 GW) was completed in 2024 and is already part of the current
+# Gyeonggi-Chungnam corridor in TRANSMISSION_LINKS, so it is not counted again here. The built
+# grid is the roughly 16 GW of still-to-build West Coast, East Coast and capital-area corridors.
 #
-# Each corridor carries a COMMISSION YEAR so fast-grid availability is year-dependent (fixing the
-# prior bug where all HVDC energised instantly in every year, incl. 2024). The plan gives only
+# Each corridor carries a commission year, so what is in service depends on the horizon. The plan
+# gives only
 # PROGRAMME-level phasing (2031/2036/2038); per-corridor years below are a representative assignment
 # within that envelope (first West Coast segment 2031 per the plan), documented as an assumption.
 # Type 'upgrade' = added MW on an existing corridor; 'new' = a province-pair not in the base topology.
@@ -152,10 +150,10 @@ FAST_GRID_CORRIDORS = [
     ('경상북도', '경기도', 2000, 210, 'new',     2038, '동해안#2–동서울 East Coast'),
 ]  # total 16 GW toward the SMA
 
-# Grid build-out phasing scheme and delivery fraction (Phase 2c). Compared in the paper:
+# Grid build-out phasing and delivery fraction. Compared in the paper:
 #   'plan'   : each corridor energises at its own commission year (2031/36/38).
-#   'by2030' : the whole programme complete by 2030 (accelerated; David's scenario 1).
-#   'by2040' : the whole programme complete by 2040 (David's scenario 2; = 'plan' at 2030/2040 nodes).
+#   'by2030' : the whole programme complete by 2030, the acceleration case.
+#   'by2040' : the whole programme complete by 2040, which equals 'plan' at the 2030 and 2040 nodes.
 # EPRG_DELIVERY scales announced capacity of not-yet-in-service corridors (100/75/50% delivery risk).
 GRID_SCHEME = os.environ.get('EPRG_GRID_SCHEME', 'plan')
 GRID_DELIVERY = float(os.environ.get('EPRG_DELIVERY', '1.0'))
@@ -199,8 +197,7 @@ MONTHLY_DEMAND_MW_BY_YEAR = {2025: MONTHLY_DEMAND_MW_2025,
 # Generator marginal_cost (10/40/80 above), VOLL, SMP, and the LMPs PyPSA returns
 # are all in won/kWh. The welfare expression at line ~606 multiplies a load-shed
 # (in MWh) by 1000 to convert to kWh before applying VOLL. CSV/print columns are
-# named *_won_kwh accordingly. (Confirmed 2026-05-08 after a colleague flagged the
-# 10-500 LMP range as implausible if interpreted as won/MWh.)
+# named *_won_kwh accordingly.
 VOLL_CENTRAL = 4283.0   # won/kWh — reliability-standard-implied system VoLL (LOLE 0.3 days/yr,
                         # CCGT cost of new entry): Her & Jin (2026) Energy Strategy Reviews 63:102061,
                         # 3.28 USD/kWh × 1305.66 KRW/USD. The empirical sectoral values (manufacturing
@@ -509,7 +506,7 @@ def build_demand_profiles_from_forecast(snapshots, year, scenario, month,
     forecast = provincial_monthly(year, scenario)
     forecast_month = forecast[forecast['month'] == month].set_index('province')['demand_mw']
 
-    # Phase 2d — NEW-loads-only re-siting: hold the existing 2024 stock at its actual geography,
+    # New-loads-only re-siting: hold the existing 2024 stock at its actual geography,
     # re-site only the post-2024 increment. Applies independently to DC and (optionally) fabs.
     if dc_realloc_override is not None or fab_realloc_override is not None:
         full = generate_forecast(year, scenario)
@@ -800,7 +797,7 @@ DC_ALLOCATION_SCENARIOS = {
     'legacy_gyeonggi_flat': {'경기도': 1.0},
 }
 
-# --- Phase 2d: NEW-loads-only siting. Existing stock is held at its ACTUAL geography; only the
+# --- New-loads-only siting. Existing stock is held at its ACTUAL geography; only the
 # post-2024 INCREMENT is re-sited across scenarios (you cannot relocate a building that exists). ---
 # DC existing stock (~1 GW, 2024) — actual operating-facility geography from dc_projects.yaml
 # (web-verified projects; operating/partial/expanding status). Naver Gak Sejong makes Sejong large.
@@ -813,7 +810,7 @@ DC_STOCK_SHARE = {
 FAB_STOCK_2024_MW = 4000
 FAB_STOCK_SHARE = {'경기도': 0.92, '충청북도': 0.08}
 
-# Fab increment siting (Phase 2d). Two states only — fabs rest on PROVISIONAL 2026 announcements,
+# Fab increment siting. Two states only — fabs rest on PROVISIONAL 2026 announcements,
 # so this is an illustrative EXTREME case, not a robust gradient.
 FAB_ALLOCATION_SCENARIOS = {
     # Baseline: the pre-2026 pipeline — new fabs stay in the Yongin/Pyeongtaek cluster (+ SK Cheongju).
@@ -1223,7 +1220,7 @@ def run_scenario(cfg):
 
     solar = load_solar_profiles(cfg['period'])
     if cfg.get('use_forecast'):
-        # Phase 2d new-loads-only re-siting overrides (DC and/or fab), no demand-level change.
+        # New-loads-only re-siting overrides (DC and/or fab), no demand-level change.
         realloc_name = cfg.get('dc_realloc_name')
         realloc_dict = (DC_ALLOCATION_SCENARIOS.get(realloc_name)
                         if realloc_name else None)
@@ -1372,9 +1369,9 @@ def _add_pct_change_cols(df, baseline_row, cols):
     return df
 
 
-# David comment (4): the VoLL must not rest on a residential figure. The band is built entirely from
-# Her & Jin (2026) Energy Strategy Reviews 63:102061, using industrial/commercial production-function
-# values and the reliability-standard-implied system value (2023 USD × 1305.66 KRW/USD):
+# The VoLL band, built entirely from Her & Jin (2026) Energy Strategy Reviews 63:102061, using the
+# industrial and commercial production-function values and the reliability-standard-implied system
+# value. Their own 2023 rate of 1305.66 KRW/USD converts their published figures back to won:
 #   2246 won/kWh — manufacturing production-function (1.72 USD/kWh)          [lower bound]
 #   4283         — reliability-standard-implied system VoLL (3.28 USD/kWh)   [central / headline]
 #   5875         — commercial & public production-function (4.50 USD/kWh)    [upper bound]
@@ -1534,7 +1531,7 @@ def save_summaries(df_monthly, mode_label='monthly', baseline_path=None):
         annual_path = RESULTS / f'scenario_matrix_{mode_label}{tag}_annual.csv'
         annual.to_csv(annual_path, index=False)
 
-        # VoLL sensitivity post-process (colleague comment 4)
+        # VoLL sensitivity, applied after the solve
         _add_voll_sensitivity(annual, mode_label)
 
         print(f"\n{'='*102}")

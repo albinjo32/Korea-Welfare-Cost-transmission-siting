@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Corrected Table 7: loss sensitivity of the baseline-free quantities.
-Re-runs the loss sweep on the CURRENT (post-Seoul-fix, 8760h, LF50) model.
-For each cell, computes annual welfare W (億) on current and fast grids, the value of
-the HVDC build-out V_grid = W(current) - W(fast), and the SMA-south (Seoul-Jeonnam)
-spread on the current grid, at loss = 0.0 and 0.005 per 100 km.
-Validation anchor: 2040 central, current, lossless W should be ~6,823.5 B KRW.
+"""Table 7, the 2025, 2030 and 2040 rows.
+
+For each cell, solves the annual welfare cost on the base and built grids, takes the value of
+the build-out as the difference, and reads the Seoul-Jeonnam spread from the base grid, at a
+per-corridor loss of 0.0 and of 0.005 per 100 km.
+
+Out: results/loss_table7_levels.json
 """
 import sys, os
 os.environ['EPRG_FRESH'] = '1'
@@ -76,9 +77,9 @@ def main():
     print('\nValidation — 2040 central current-grid W (should be ~6,823.5 B KRW):',
           f"{results[(0.0, '2040 central')]['w_cur_bkrw']:,.1f} B KRW")
     import json
-    with open(os.path.join(m.RESULTS.__str__(), 'loss_sweep_table7_corrected.json'), 'w') as f:
+    with open(os.path.join(m.RESULTS.__str__(), 'loss_table7_levels.json'), 'w') as f:
         json.dump({f'{k[0]}|{k[1]}': v for k, v in results.items()}, f, indent=2)
-    print('saved results/loss_sweep_table7_corrected.json')
+    print('saved results/loss_table7_levels.json')
 
 
 if __name__ == '__main__':
