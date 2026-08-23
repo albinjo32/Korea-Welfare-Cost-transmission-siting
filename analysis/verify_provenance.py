@@ -73,14 +73,19 @@ FAIL_TOL = 0.10   # 10% -> hard failure
 rows_out = []
 
 
-def record(name, source, model_val, raw_val, basis, note=""):
+def record(name, source, model_val, raw_val, basis, note="", tol=None):
+    """tol overrides the default tolerance band. Use it where the claim is exactness: a check
+    that tolerates more error than the claim allows will pass while the claim is false."""
     if raw_val is None:
         status = "MISSING"
         pct = None
     else:
         pct = (model_val - raw_val) / raw_val if raw_val else 0.0
         a = abs(pct)
-        status = "PASS" if a <= WARN_TOL else ("WARN" if a <= FAIL_TOL else "FAIL")
+        if tol is not None:
+            status = "PASS" if a <= tol else "FAIL"
+        else:
+            status = "PASS" if a <= WARN_TOL else ("WARN" if a <= FAIL_TOL else "FAIL")
     rows_out.append({
         "input": name, "source_file": source, "basis": basis,
         "model_value": model_val, "raw_value": raw_val,
@@ -248,8 +253,19 @@ def check_osm():
 # ---------- 7. Plan figures: model constants against the transcription ----------
 def check_plan():
     """The 11th Basic Plan enters the model through data/bple_11th_official.csv, which carries a
-    page reference for every entry. This confirms the model is using that file, and that the years
-    the plan does not publish follow the documented rules."""
+    page reference for every entry.
+
+    What each check here can and cannot catch is worth being plain about. The capacity and demand
+    rows compare the model against that file, and the model now reads that file, so they cannot
+    catch an error in the file itself: they catch a constant that has been re-hardcoded and left to
+    drift. The midpoint rows check a derivation rule. The low_equals_plan rows are the strong ones,
+    because the two sides are computed independently: the left runs the whole demand pipeline,
+    netting the plan's own sector lines out and the model's paths back in and applying the
+    demand-management wedge, while the right is a plain read of the published figure. Breaking any
+    step of that arithmetic makes them fail.
+
+    The checks that test the model against something genuinely external are the earlier sections,
+    which read the raw KPX files."""
     print("\n7. Plan figures vs data/bple_11th_official.csv")
     sys.path.insert(0, _p("analysis"))
     import approach_b_pypsa_counterfactual as ab
@@ -265,13 +281,26 @@ def check_plan():
             model = ab.CAPACITY_PATH_MW[carrier][2030 if year == 2030 else 2040]
             if year == 2038 and carrier in ("solar", "wind"):
                 continue          # 2040 extends the slope rather than holding the 2038 level
-            record(f"cap_{carrier}_{year}", src, model, plan, "plan nameplate MW")
+            record(f"cap_{carrier}_{year}", src, model, plan, "plan nameplate MW", tol=1e-9)
 
     # Between-node and beyond-horizon rules.
     for carrier in ("nuclear", "coal", "lng", "solar", "wind"):
         c = ab.CAPACITY_PATH_MW[carrier]
         record(f"cap_{carrier}_2035_midpoint", "derivation rule", c[2035],
-               (c[2030] + c[2040]) // 2, "midpoint of the 2030 and 2040 nodes")
+               (c[2030] + c[2040]) // 2, "midpoint of the 2030 and 2040 nodes", tol=1e-9)
+
+    # The paper's claim that the low scenario is the plan as published. Testable only at the two
+    # years the plan publishes. The plan's horizon ends at 2038 and it contains no 2040 figure, so
+    # the model's 2040 demand is the authors' extension of the plan's terminal slope and is
+    # reported below rather than checked, since checking it would only compare it with itself.
+    plan_target = df._plan_table("Target electricity demand", "TWh")
+    for year in (2030, 2038):
+        low = df.total_forecast(year, "low")["twh_per_yr"]
+        record(f"low_equals_plan_{year}", src, round(low, 1), plan_target[year],
+               "low scenario reproduces 목표수요", tol=1e-9)
+    print(f"  [NOTE   ] 2040 demand is not a plan figure. The plan ends at 2038. "
+          f"Model 2040: target {df.BPLE_TARGET_TWH[2040]}, base {df.BPLE_BASE_TWH[2040]} TWh, "
+          f"the authors' extension of its terminal slope.")
 
     # Demand series.
     for label, table, var in (("target", df.BPLE_TARGET_TWH, "Target electricity demand"),
@@ -280,7 +309,7 @@ def check_plan():
                               ("semi", df.BPLE_SEMI_TWH, "Semiconductor / advanced-industry demand")):
         plan = df._plan_table(var, "TWh")
         for year, value in sorted(plan.items()):
-            record(f"demand_{label}_{year}", src, table[year], value, "plan TWh")
+            record(f"demand_{label}_{year}", src, table[year], value, "plan TWh", tol=1e-9)
 
 
 def main():
