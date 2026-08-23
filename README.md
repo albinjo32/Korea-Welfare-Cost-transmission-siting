@@ -161,13 +161,19 @@ PY
 ## What is in this repository
 
 ```
-analysis/    the dispatch model, the demand model, the loss-sensitivity scripts,
-             the cumulative-cost and sensitivity-table builders, and the provenance verifier
-data/        demand-forecast inputs, project inventories, 11th Basic Plan figures
-raw/         KPX snapshot. regional_solar_* is the only raw input read when producing results;
-             power_trading_* is read only by verify_provenance.py
+analysis/    the dispatch model, the demand model, the three Table 7 scripts, the
+             cumulative-cost and sensitivity-table builders, and the provenance verifier
+data/        the demand baseline, the two project inventories, and the 11th Plan figures
+raw/         KPX snapshot. regional_solar_* is read when producing results,
+             power_trading_* only by verify_provenance.py
 results/reference/   published outputs to compare against
 ```
+
+Everything here is used. A traced run of the forecast opens 47 files in `raw/`,
+`data/forecast/sector_baseline_2024.csv` and `data/forecast/semi_fab_projects.yaml`, and nothing
+else. `data/bple_11th_official.csv` and `data/forecast/dc_projects.yaml` are not read at run time
+and are included as the provenance behind the plan figures and the siting shares, both of which
+enter the model as documented constants.
 
 The model's calibration — installed capacity by carrier and province, provincial demand and
 generation shares, fuel costs, and the 23 inter-provincial transfer corridors — is held as
@@ -210,11 +216,6 @@ are not used here. They are left in place so the environment is reproducible exa
 approximately. `gurobipy` in particular is **not** required — the solver is HiGHS, which is free
 and installs with `highspy`.
 
-Some files under `data/forecast/` are inputs to parts of the demand pipeline not exercised by the
-runs documented above (`demand_forecast_2024_2040_v4.csv`, `demand_v4_summary.csv`,
-`ksic_crosswalk.csv`, `v3_params.json`, `korea_provinces_17.geojson`,
-`sector_baseline_2022_2025.csv`). They are retained so the demand module is complete rather than
-trimmed to the minimum call path.
 
 ## Data sources and licensing
 
