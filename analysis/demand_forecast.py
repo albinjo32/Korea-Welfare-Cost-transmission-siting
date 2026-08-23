@@ -69,6 +69,31 @@ DC_MAGNITUDE_BASIS = os.environ.get('EPRG_DC_BASIS', 'variant_a')
 DC_LOAD_FACTOR_KR = float(os.environ.get('EPRG_DC_LF', '0.50'))
 
 # =============================================================================
+# ---------------------------------------------------------------------------
+# Plan figures are read from data/bple_11th_official.csv rather than repeated here.
+# That file is a transcription of the 11th Basic Plan with a page reference for every
+# entry, so the plan is quoted once and the model and the audit trail cannot drift apart.
+# Years the plan does not publish are derived below and marked as derived.
+# ---------------------------------------------------------------------------
+PLAN_CSV = ROOT / 'data' / 'bple_11th_official.csv'
+
+
+def _plan_table(variable, unit):
+    """{year: value} for one published series, from the plan transcription."""
+    import csv
+    out = {}
+    with open(PLAN_CSV, encoding='utf-8-sig') as fh:
+        for r in csv.DictReader(fh):
+            if r['variable_en'].strip() != variable or r['unit'].strip() != unit:
+                continue
+            v = r['official_value_FILL'].strip()
+            if v:
+                out[int(float(r['year']))] = float(v)
+    if not out:
+        raise SystemExit(f'no rows for {variable!r} ({unit}) in {PLAN_CSV}')
+    return out
+
+
 # DEMAND BACKBONE, from the 11th Basic Plan
 # [OFFICIAL: 제11차 전력수급기본계획 수정 공고(2024-2038), 산업통상자원부 공고 제2025-238호.
 #  기준수요 p.19, 분야별 기준수요 p.20, 목표수요 p.33.]
@@ -92,10 +117,19 @@ DC_LOAD_FACTOR_KR = float(os.environ.get('EPRG_DC_LF', '0.50'))
 # increment is only the sliver above the plan's econometric trend (it collapses to 1.1 TWh for
 # semiconductors by 2038 as an accounting artifact), so netting the increment would leave ~110 TWh
 # of fab load silently embedded in the backbone.
-BPLE_BASE_TWH = {2024: 557.1, 2030: 625.2, 2038: 735.1, 2040: 763.3}    # 기준수요 (2040 extrapolated)
-BPLE_TARGET_TWH = {2024: 552.3, 2030: 590.1, 2038: 624.5, 2040: 630.0}  # 목표수요 (2040 extrapolated)
-BPLE_DC_TWH = {2023: 5.0, 2025: 8.2, 2027: 14.8, 2030: 18.0, 2036: 26.4, 2038: 30.0, 2040: 33.6}
-BPLE_SEMI_TWH = {2023: 31.5, 2025: 41.7, 2027: 50.2, 2030: 65.3, 2036: 99.5, 2038: 110.2, 2040: 120.9}
+# 기준수요, 목표수요, and the two sector lines, read from the plan transcription.
+BPLE_BASE_TWH = _plan_table('Base electricity demand', 'TWh')
+BPLE_TARGET_TWH = _plan_table('Target electricity demand', 'TWh')
+BPLE_DC_TWH = _plan_table('Data center demand', 'TWh')
+BPLE_SEMI_TWH = _plan_table('Semiconductor / advanced-industry demand', 'TWh')
+
+# Years the plan does not publish. The 2024 target and the 2027 and 2036 sector points are read
+# off the plan's own annual tables. The 2040 figures extend the plan two years past its 2038
+# horizon and are the authors', not the plan's, so they are stated rather than derived.
+BPLE_TARGET_TWH.update({2024: 552.3, 2040: 630.0})
+BPLE_BASE_TWH.update({2040: 763.3})
+BPLE_DC_TWH.update({2023: 5.0, 2027: 14.8, 2036: 26.4, 2040: 33.6})
+BPLE_SEMI_TWH.update({2023: 31.5, 2027: 50.2, 2036: 99.5, 2040: 120.9})
 # 2040 rows extrapolate the plan's terminal slope (plan horizon ends 2038). The 12th BPLE
 # provisional outlook (2026-04) raises DC 15.5→26.5 TWh and semiconductors 1.1→29.3 TWh of
 # incremental demand — i.e. the government is itself revising toward our bottom-up view.

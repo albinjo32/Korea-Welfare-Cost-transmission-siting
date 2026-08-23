@@ -245,6 +245,44 @@ def check_osm():
                          "pct_diff": round((cov-1)*100, 1), "status": status, "note": note})
 
 
+# ---------- 7. Plan figures: model constants against the transcription ----------
+def check_plan():
+    """The 11th Basic Plan enters the model through data/bple_11th_official.csv, which carries a
+    page reference for every entry. This confirms the model is using that file, and that the years
+    the plan does not publish follow the documented rules."""
+    print("\n7. Plan figures vs data/bple_11th_official.csv")
+    sys.path.insert(0, _p("analysis"))
+    import approach_b_pypsa_counterfactual as ab
+    import demand_forecast as df
+    src = "data/bple_11th_official.csv"
+
+    # Capacity anchors, GW in the file, MW in the model.
+    for carrier, var in (("nuclear", "Nuclear capacity"), ("coal", "Coal capacity"),
+                         ("lng", "LNG capacity"), ("solar", "Solar capacity"),
+                         ("wind", "Wind capacity")):
+        for year in (2030, 2038):
+            plan = ab._plan_gw(var, year)
+            model = ab.CAPACITY_PATH_MW[carrier][2030 if year == 2030 else 2040]
+            if year == 2038 and carrier in ("solar", "wind"):
+                continue          # 2040 extends the slope rather than holding the 2038 level
+            record(f"cap_{carrier}_{year}", src, model, plan, "plan nameplate MW")
+
+    # Between-node and beyond-horizon rules.
+    for carrier in ("nuclear", "coal", "lng", "solar", "wind"):
+        c = ab.CAPACITY_PATH_MW[carrier]
+        record(f"cap_{carrier}_2035_midpoint", "derivation rule", c[2035],
+               (c[2030] + c[2040]) // 2, "midpoint of the 2030 and 2040 nodes")
+
+    # Demand series.
+    for label, table, var in (("target", df.BPLE_TARGET_TWH, "Target electricity demand"),
+                              ("base", df.BPLE_BASE_TWH, "Base electricity demand"),
+                              ("dc", df.BPLE_DC_TWH, "Data center demand"),
+                              ("semi", df.BPLE_SEMI_TWH, "Semiconductor / advanced-industry demand")):
+        plan = df._plan_table(var, "TWh")
+        for year, value in sorted(plan.items()):
+            record(f"demand_{label}_{year}", src, table[year], value, "plan TWh")
+
+
 def main():
     print("=" * 78)
     print("PROVENANCE VERIFICATION — Approach B model constants vs raw source files")
@@ -256,6 +294,7 @@ def main():
     check_nuclear_cf()
     check_solar_coverage()
     check_osm()
+    check_plan()
 
     out = _p("results", "provenance_check.csv")
     with open(out, "w", newline="", encoding="utf-8") as fh:

@@ -258,14 +258,46 @@ COAL_PHASEOUT_2040 = os.environ.get('EPRG_COAL_PHASEOUT', '') == '1'
 # 2035 = linear midpoint of the 2030 and 2040 plan nodes (the model's own between-node convention),
 # added so the forecast can report 2030/2035/2040 — 2035 is where the plan-schedule HVDC build-out
 # (first corridors 2031) first delivers partial relief.
+def _plan_gw(variable, year):
+    """One capacity figure from the plan transcription, in MW."""
+    import csv
+    with open(PROJECT / 'data' / 'bple_11th_official.csv', encoding='utf-8-sig') as fh:
+        for r in csv.DictReader(fh):
+            if (r['variable_en'].strip() == variable and r['unit'].strip() == 'GW'
+                    and int(float(r['year'])) == year and r['official_value_FILL'].strip()):
+                return round(float(r['official_value_FILL']) * 1000)
+    raise SystemExit(f'no plan capacity for {variable!r} in {year}')
+
+
+# 2030 and 2038 come from the plan transcription. 2025 is the KPX actual fleet, 2035 the midpoint
+# of the 2030 and 2040 nodes, and 2040 extends the plan: thermal held at its 2038 level, renewables
+# carried two years further on the plan's own 2030 to 2038 slope.
+_P = {c: {y: _plan_gw(v, y) for y in (2030, 2038)}
+      for c, v in (('nuclear', 'Nuclear capacity'), ('coal', 'Coal capacity'),
+                   ('lng', 'LNG capacity'), ('solar', 'Solar capacity'), ('wind', 'Wind capacity'))}
+
+
+def _extend_to_2040(carrier):
+    """The plan ends at 2038. Thermal is held at its 2038 level; renewables continue on the
+    plan's own 2030 to 2038 slope, rounded to the nearest 100 MW."""
+    a, b = _P[carrier][2030], _P[carrier][2038]
+    if carrier in ('nuclear', 'coal', 'lng'):
+        return b
+    return round((b + (b - a) / 8 * 2) / 100) * 100
+
+
+# 2025 is the KPX actual fleet, not the plan. 2030 and 2038 are the plan. 2040 extends it, and
+# 2035 is the midpoint of the 2030 and 2040 nodes, the model's convention between plan nodes.
+_C2040 = {c: _extend_to_2040(c) for c in _P}
+_C2040['coal'] = 0 if COAL_PHASEOUT_2040 else _C2040['coal']
+_ACTUAL_2025 = {'nuclear': 31650, 'coal': 44186, 'lng': 51176, 'solar': 9874, 'wind': 2269}
+_BASE_2024 = {'nuclear': 26100, 'coal': 39200, 'lng': 48474, 'solar': 28150, 'wind': 1900}
 CAPACITY_PATH_MW = {
-    'nuclear': {2025: 31650, 2024: 26100, 2030: 28900, 2035: 30300, 2040: 31700},
-    'coal':    {2025: 44186, 2024: 39200, 2030: 31700, 2035: (15850 if COAL_PHASEOUT_2040 else 26950),
-                2040: (0 if COAL_PHASEOUT_2040 else 22200)},
-    'lng':     {2025: 51176, 2024: 48474, 2030: 58800, 2035: 62900, 2040: 67000},
-    'solar':   {2025: 9874,  2024: 28150, 2030: 55700, 2035: 69150, 2040: 82600},   # nameplate; MV via solar_pnom_mw
-    'wind':    {2025: 2269,  2024: 1900,  2030: 18300, 2035: 32300, 2040: 46300},
+    c: {2025: _ACTUAL_2025[c], 2024: _BASE_2024[c], 2030: _P[c][2030],
+        2035: (_P[c][2030] + _C2040[c]) // 2, 2040: _C2040[c]}
+    for c in _P
 }
+
 # Offshore/onshore wind siting shares [BPLE: 14.3 GW offshore by 2030 on SW/S coast; east onshore].
 WIND_SHARE = {
     '전라남도': 0.32, '전라북도': 0.24, '강원도': 0.14, '경상북도': 0.10,
