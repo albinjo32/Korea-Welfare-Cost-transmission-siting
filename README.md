@@ -86,7 +86,7 @@ Output lands in `results/`. `--fresh` ignores any on-disk cache and re-solves ev
 reading `results/scenario_matrix_realized_2025_annual.csv`. If that file is absent the run still
 succeeds, but it silently omits three percent-change columns
 (`welfare_total_ukwon_chg_pct`, `lmp_spread_avg_chg_pct`, `load_shed_diff_mwh_chg_pct`), and your
-output will have 13 columns where the reference has 16. The welfare numbers themselves are
+output will have 14 columns where the reference has 17. The welfare numbers themselves are
 unaffected.
 
 Measured on a laptop-class machine: the realized run (12 scenarios) takes a few minutes, and the
