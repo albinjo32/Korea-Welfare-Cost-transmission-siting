@@ -1,15 +1,15 @@
-sensitivity,varies,welfare_2040_central_bkrw,change_pct,spread_krw_per_kwh,shed_gwh,hvdc_relief_pct,source_file
-"Reference, plan path",none,6823.5,0.0,131.5,0.0,89.6,grid_PLAN_LF50.csv
-"Solar basis, constant ratio",supply,3526.3,-48.3,116.8,0.0,98.8,grid_RATIO_LF50.csv
-Coal fully phased out by 2040,supply,15036.1,120.4,468.4,1927.2,95.0,grid_COAL0_LF50_2040.csv
-Demand management under-delivers,"demand, all sectors",25479.3,273.4,704.2,4949.5,94.1,grid_NODSM_LF50_2040.csv
-No electrification,"demand, non-AI",8364.8,22.6,131.6,0.0,87.7,scenario_matrix_forecast_2030_2040_elec0_annual.csv
-Double electrification,"demand, non-AI",6531.7,-4.3,222.1,279.3,93.4,scenario_matrix_forecast_2030_2040_elec200_annual.csv
-Backbone −5%,"demand, non-AI",7398.5,8.4,132.3,0.0,88.9,scenario_matrix_forecast_2030_2040_bb95_annual.csv
-Backbone +5%,"demand, non-AI",6271.1,-8.1,132.6,0.1,90.4,scenario_matrix_forecast_2030_2040_bb105_annual.csv
-Data-centre load factor 0.30,"demand, AI",6421.1,-5.9,126.3,0.0,90.3,grid_PLAN_LF30.csv
-Data-centre load factor 0.80,"demand, AI",7841.2,14.9,206.3,95.7,89.6,grid_PLAN_LF80_2040.csv
-Network losses 0.5% per 100 km,metric convention,11636.2,70.5,132.1,0.0,,grid_LOSS_LF50_2040.csv
-HVDC delivered at 75%,grid,6823.5,0.0,131.5,0.0,80.9,grid_DEL75_LF50.csv
-HVDC delivered at 50%,grid,6823.5,0.0,131.5,0.0,64.4,grid_DEL50_LF50.csv
-HVDC accelerated to 2030,grid,6823.5,0.0,131.5,0.0,89.6,grid_BY2030_LF50.csv
+sensitivity,varies,welfare_2038_central_bkrw,change_pct,spread_krw_per_kwh,shed_gwh,hvdc_relief_pct,source_file
+"Reference, plan path",none,4933.5,0.0,119.7,0.0,93.4,scenario_matrix_forecast_2030_2038_annual.csv
+"Solar basis, constant ratio",supply,2223.6,-54.9,93.0,0.0,99.6,scenario_matrix_forecast_2030_2038_ratio_annual.csv
+Coal fully phased out,supply,12411.4,151.6,429.3,1824.0,97.7,scenario_matrix_forecast_2030_2038_coal0_y2038_annual.csv
+Demand management under-delivers,"demand, all sectors",13164.2,166.8,448.7,2290.8,98.4,scenario_matrix_forecast_2030_2038_nodsm_y2038_annual.csv
+No electrification,"demand, non-AI",6143.8,24.5,124.6,0.0,92.1,scenario_matrix_forecast_2030_2038_elec0_y2038_annual.csv
+Double electrification,"demand, non-AI",4044.0,-18.0,137.5,23.6,95.3,scenario_matrix_forecast_2030_2038_elec200_y2038_annual.csv
+Backbone -5%,"demand, non-AI",5493.4,11.3,122.2,0.0,92.8,scenario_matrix_forecast_2030_2038_bb95_y2038_annual.csv
+Backbone +5%,"demand, non-AI",4417.2,-10.5,113.4,0.0,94.2,scenario_matrix_forecast_2030_2038_bb105_y2038_annual.csv
+Data-centre load factor 0.30,"demand, AI",4637.4,-6.0,115.6,0.0,93.9,scenario_matrix_forecast_2030_2038_lf30_annual.csv
+Data-centre load factor 0.80,"demand, AI",5409.1,9.6,137.6,4.8,93.0,scenario_matrix_forecast_2030_2038_lf80_y2038_annual.csv
+Network losses 0.5% per 100 km,metric convention,9937.1,101.4,120.3,0.0,,scenario_matrix_forecast_2030_2038_loss0p005_y2038_annual.csv
+HVDC delivered at 75%,grid,4933.5,0.0,119.7,0.0,86.7,scenario_matrix_forecast_2030_2038_del75_annual.csv
+HVDC delivered at 50%,grid,4933.5,0.0,119.7,0.0,71.7,scenario_matrix_forecast_2030_2038_del50_annual.csv
+HVDC accelerated to 2030,grid,4933.5,0.0,119.7,0.0,93.4,scenario_matrix_forecast_2030_2038_by2030_annual.csv

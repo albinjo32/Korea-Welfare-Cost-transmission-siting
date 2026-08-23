@@ -1,4 +1,4 @@
-"""Provincial electricity demand paths for Korea, 2024 to 2040.
+"""Provincial electricity demand paths for Korea, 2024 to 2038.
 
 Demand follows the 11th Basic Plan for every sector except data centres and
 semiconductor fabs, which are the paper's object of study and are built from
@@ -42,17 +42,21 @@ SECTORS = ['BPLE_base', 'DC', 'SemiFab']
 # Scenario envelopes, average MW:
 #   low     = 11th BPLE official: DC 6.2 GW total by 2038 (+4.4 GW incremental, +15.5 TWh).
 #   central = "deliverable pipeline": existing ~1.9 GW + KEPCO ~11.6%-buildable haircut of the
-#             41.5 GW application pipeline, extended to 2040 (the 12th-BPLE-realism case).
+#             41.5 GW application pipeline (the 12th-BPLE-realism case).
 #   high    = fuller pipeline realization toward the 41.5 GW ceiling (load-factor-adjusted).
+# Anchors are stated at 2038, the plan horizon and the model's terminal year. The central and high
+# rows are this paper's own scenario constructions, not plan figures, and are labelled as such in
+# the manuscript. Their 2038 values read the same pipeline path the earlier 2040 anchors described,
+# two years earlier: central 7,000 -> 13,000 and high 12,000 -> 25,000 over 2030-2040.
 # The named-project inventory (~1.5 GW receiving today) is the bottom-up FLOOR + provincial map.
 # NB the central/high anchors below are RECEIVING-CAPACITY-derived (existing ~1.9 GW contracted +
 # a haircut of the grid-connection pipeline), NOT average load. The pipeline haircut "11.6%" is a
 # FACILITY-COUNT share (64 of 550) and is SMA-ONLY (non-SMA deliverable rate is 46%); it is not an
 # MW share. See DC_MAGNITUDE_BASIS below for how the two variants treat this.
 DC_ENVELOPE_MW = {
-    'low':     {2024: 1000, 2030: 3500,  2040: 6900},   # (unused: 'low' uses BPLE_DC_TWH energy line)
-    'central': {2024: 1000, 2030: 7000,  2040: 13000},  # deliverable pipeline (receiving capacity)
-    'high':    {2024: 1000, 2030: 12000, 2040: 25000},  # fuller pipeline (receiving capacity)
+    'low':     {2024: 1000, 2030: 3500,  2038: 6220},   # (unused: 'low' uses BPLE_DC_TWH energy line)
+    'central': {2024: 1000, 2030: 7000,  2038: 11800},  # deliverable pipeline (receiving capacity)
+    'high':    {2024: 1000, 2030: 12000, 2038: 22400},  # fuller pipeline (receiving capacity)
 }
 DC_LOAD_FACTOR = 0.45  # avg-load ÷ receiving-capacity — used only for dc_projects.yaml capacity→load.
 
@@ -123,16 +127,14 @@ BPLE_TARGET_TWH = _plan_table('Target electricity demand', 'TWh')
 BPLE_DC_TWH = _plan_table('Data center demand', 'TWh')
 BPLE_SEMI_TWH = _plan_table('Semiconductor / advanced-industry demand', 'TWh')
 
-# Years the plan does not publish. The 2024 target and the 2027 and 2036 sector points are read
-# off the plan's own annual tables. The 2040 figures extend the plan two years past its 2038
-# horizon and are the authors', not the plan's, so they are stated rather than derived.
-BPLE_TARGET_TWH.update({2024: 552.3, 2040: 630.0})
-BPLE_BASE_TWH.update({2040: 763.3})
-BPLE_DC_TWH.update({2023: 5.0, 2027: 14.8, 2036: 26.4, 2040: 33.6})
-BPLE_SEMI_TWH.update({2023: 31.5, 2027: 50.2, 2036: 99.5, 2040: 120.9})
-# 2040 rows extrapolate the plan's terminal slope (plan horizon ends 2038). The 12th BPLE
-# provisional outlook (2026-04) raises DC 15.5→26.5 TWh and semiconductors 1.1→29.3 TWh of
-# incremental demand — i.e. the government is itself revising toward our bottom-up view.
+# Nothing is supplemented here. The transcription now carries every year the plan publishes,
+# including the full 2024-2038 demand paths and the sector anchor years, so each table above is
+# the plan as printed. No table carries a 2040 row: 2038 is the plan horizon and the terminal
+# model year, and extending these series past it would replace a published forecast with an
+# extrapolation of ours.
+# The 12th BPLE provisional outlook (2026-04) raises DC 15.5 -> 26.5 TWh and semiconductors
+# 1.1 -> 29.3 TWh of incremental demand, i.e. the government is itself revising toward the
+# bottom-up view this paper takes.
 
 
 def _interp_twh(table, year):
@@ -157,7 +159,8 @@ def _twh_to_mw(twh):
 # DSM-delivery sensitivity. The BPLE's target demand embeds an aggressive, POLICY-CONDITIONAL
 # demand-management wedge (~15% of energy by 2038); 7.5 of its 16.3 GW rides on an EERS that was not
 # yet legislated when the plan was issued. Setting EPRG_NO_DSM=1 assumes the policy does NOT deliver,
-# i.e. demand follows the plan's BASE (기준수요) path — an upper bound (2040: 763 vs 630 TWh, +21%).
+# i.e. demand follows the plan's BASE (기준수요) path. That is an upper bound: at 2038, 735.1
+# against 624.5 TWh, or 17.7% higher.
 BPLE_DSM_DELIVERED = os.environ.get('EPRG_NO_DSM', '') != '1'
 
 
@@ -187,7 +190,7 @@ def bple_dsm_rate(year):
 #    band is anchored to the observed revision between the 10th and 11th Plans at their
 #    common year 2036: target demand 591.1 -> 619.0 TWh, +4.72%, i.e. one planning cycle's
 #    realised forecast error. [FACT-WEB — KEEI KESIS summary of the 11th Plan.]
-BPLE_ELEC_TWH = {2025: 1.2, 2027: 2.8, 2030: 8.4, 2036: 43.8, 2038: 63.0}   # 2040 by terminal slope
+BPLE_ELEC_TWH = {2025: 1.2, 2027: 2.8, 2030: 8.4, 2036: 43.8, 2038: 63.0}   # p.20 전기화, as published
 ELEC_SCALE = float(os.environ.get('EPRG_ELEC_SCALE', '1.0'))
 BACKBONE_SCALE = float(os.environ.get('EPRG_BACKBONE_SCALE', '1.0'))
 
@@ -205,7 +208,7 @@ def bple_backbone_mw(year):
 # === 2025 HARD ANCHOR ===
 # Extracted from KEPCO contract_type + industry_type 2025 (full year, all 17 metros).
 # These are the observed actuals — the 2025 forecast is forced to match them, and
-# 2030/2040 trajectories diverge from this point under each scenario.
+# 2030/2038 trajectories diverge from this point under each scenario.
 # Surprise finding: industrial + commercial sectors declined 2024→2025 by 2-5%,
 # contradicting the original 2024-anchored forecast's positive growth.
 ANCHOR_2025 = {
@@ -262,18 +265,20 @@ DC_PROVINCIAL_SHARE = {
 #
 # Anchors (average MW; BPLE 첨단산업 = semiconductors by construction — the plan screened out the
 # other 5 advanced industries):
-#   low     = 11th BPLE as published: 65.3 TWh (2030) / 120.9 TWh (2040) → 7,454 / 13,801 MW avg.
+#   low     = 11th BPLE as published: 65.3 TWh (2030) / 110.2 TWh (2038) -> 7,454 / 12,580 MW avg.
 #   central = 11th BPLE + the 12th BPLE PROVISIONAL upward revision of the semiconductor increment
-#             (+1.1 → +29.3 TWh, i.e. +28.2 TWh at 2040) → ~149 TWh ≈ 17,020 MW avg. The government
-#             is itself revising fabs upward; this is the defensible "12th-BPLE-realism" case.
+#             (+1.1 -> +29.3 TWh, i.e. +28.2 TWh) -> 138.4 TWh at 2038 = 15,799 MW avg. The
+#             government is itself revising fabs upward; this is the "12th-BPLE-realism" case.
+#             NOTE this anchor is now built on the plan's PUBLISHED 2038 figure of 110.2 TWh. It
+#             previously rested on a 120.9 TWh value extrapolated two years past the plan horizon.
 #   high    = fuller announced build-out (Yongin cluster to its officially-secured 10 GW+ plus all
-#             announced Samsung/SK fabs) ≈ 22,000 MW avg at 2040.
+#             announced Samsung/SK fabs), the same path read at 2038 = 19,600 MW avg.
 # Official spatial anchor: the plan commits to securing 10 GW+ for Yongin (in-cluster LNG ~2030;
 # Honam/East-Coast lines ~2039; 6 retiring coal units rebuilt there).
 FAB_ENVELOPE_MW = {
-    'low':     {2024: 4000, 2030: 7454,  2040: 13801},  # = 11th BPLE official
-    'central': {2024: 4000, 2030: 8700,  2040: 17020},  # 11th BPLE + 12th provisional revision
-    'high':    {2024: 4000, 2030: 10000, 2040: 22000},  # fuller announced pipeline
+    'low':     {2024: 4000, 2030: 7454,  2038: 12580},  # = 11th BPLE official, 110.2 TWh
+    'central': {2024: 4000, 2030: 8700,  2038: 15799},  # 11th BPLE + 12th provisional revision
+    'high':    {2024: 4000, 2030: 10000, 2038: 19600},  # fuller announced pipeline
 }
 SEMIFAB_SCALE = {'low': 0.70, 'central': 1.00, 'high': 1.30}  # retained for the spatial ramp only
 
@@ -314,7 +319,7 @@ def logistic(t: float, alpha: float, t_half: float, ceiling: float = 1.0) -> flo
 
 def national_dc(year, scenario):
     """DC average electrical load (MW), bottom-up envelope. Piecewise-linear interpolation
-    of the cited DC_ENVELOPE_MW anchor points (2024 baseline / 2030 / 2040), per scenario.
+    of the cited DC_ENVELOPE_MW anchor points (2024 baseline / 2030 / 2038), per scenario.
     Replaces the retired degenerate Bass fit. The named-project inventory
     (dc_projects.yaml) is the bottom-up floor + provincial map; see DC_ENVELOPE_MW notes."""
     # scenario 'low' = the 11th BPLE AS PUBLISHED (the plan's own DC line item, already avg-MW).

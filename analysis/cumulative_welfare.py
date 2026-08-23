@@ -1,7 +1,7 @@
-"""Cumulative and discounted welfare cost of the spatial mismatch, 2025-2040.
+"""Cumulative and discounted welfare cost of the spatial mismatch, 2025-2038.
 
 Answers the review comment asking for a cumulative figure alongside the annual flows.
-The dispatch model solves independent snapshot years (2030, 2035, 2040) plus a 2025
+The dispatch model solves independent snapshot years (2030, 2035, 2038) plus a 2025
 realized anchor, so a cumulative total requires an explicit interpolation rule. That
 rule is stated here rather than buried, because it is an assumption and not a result:
 
@@ -44,29 +44,25 @@ KRW_PER_USD = 1421.40
 # [FACT-WEB — Bank of Korea, National Accounts, 2024 nominal GDP 2,549.1 trillion KRW]
 GDP_2024_UKWON = 2_549_100.0 * 10.0
 
-# The canonical annual rollup goes by two names. A default forecast run writes
-# `scenario_matrix_forecast_2030_2040_annual.csv`; the working repo relabels that same file to
-# `grid_PLAN_LF50.csv` to record the scenario in the name. A fresh checkout of the replication
-# package has neither until something is run, so fall back to the shipped reference copies.
-CANONICAL_NAMES = ('grid_PLAN_LF50.csv', 'scenario_matrix_forecast_2030_2040_annual.csv')
+# 2038 is the 11th Plan horizon and the model's terminal year. See the capacity-path note in
+# approach_b_pypsa_counterfactual.py for why there is no 2040 node.
+BASE_YEAR = 2025
+END_YEAR = 2038
+MODE_LABEL = f'forecast_2030_{END_YEAR}'
+CANONICAL_NAME = f'scenario_matrix_{MODE_LABEL}_annual.csv'
 
 
 def resolve_annual(results_dir):
-    """First existing canonical rollup, preferring a live run over the shipped reference."""
+    """The canonical rollup, preferring a live run over the shipped reference copy."""
     for base in (results_dir, results_dir / 'reference'):
-        for name in CANONICAL_NAMES:
-            p = base / name
-            if p.exists():
-                return p
+        p = base / CANONICAL_NAME
+        if p.exists():
+            return p
     raise SystemExit(
-        'No annual rollup found. Looked for ' + ' or '.join(CANONICAL_NAMES) +
-        f' in {results_dir} and {results_dir / "reference"}.\n'
+        f'No annual rollup found. Looked for {CANONICAL_NAME} in {results_dir} and '
+        f'{results_dir / "reference"}.\n'
         'Produce one with:  python analysis/approach_b_pypsa_counterfactual.py '
-        '--mode forecast_2030_2040 --fresh')
-
-
-BASE_YEAR = 2025
-END_YEAR = 2040
+        f'--mode {MODE_LABEL} --fresh')
 
 # Column carrying the paper's welfare metric, in 億원 per year.
 METRIC = 'welfare_syscost_ukwon'
@@ -123,6 +119,7 @@ def main():
         'metric': METRIC,
         'unit': '億 KRW (1e8 KRW) per year unless stated',
         'interpolation': 'linear in annual cost between solved years; 2025 realized is the anchor',
+        'end_year': END_YEAR,
         'anchor_2025_ukwon': anchor,
         'discount_rate': DISCOUNT_RATE,
         'discount_base_year': BASE_YEAR,
@@ -170,13 +167,13 @@ def main():
         out['cases'][demand] = case
 
     # terminal-year context for the magnitude sentences
-    cen = df[(df.demand_mode == 'central') & (df.forecast_year == 2040)]
-    nb2040 = float(cen[cen.grid == 'current'][METRIC].iloc[0])
-    out['context_2040_central'] = {
-        'annual_ukwon': nb2040,
-        'annual_T_KRW': nb2040 / 1e4,
-        'annual_B_USD': nb2040 * 1e8 / KRW_PER_USD / 1e9,
-        'share_of_2024_GDP_pct': 100.0 * nb2040 / GDP_2024_UKWON,
+    cen = df[(df.demand_mode == 'central') & (df.forecast_year == END_YEAR)]
+    nb_end = float(cen[cen.grid == 'current'][METRIC].iloc[0])
+    out[f'context_{END_YEAR}_central'] = {
+        'annual_ukwon': nb_end,
+        'annual_T_KRW': nb_end / 1e4,
+        'annual_B_USD': nb_end * 1e8 / KRW_PER_USD / 1e9,
+        'share_of_2024_GDP_pct': 100.0 * nb_end / GDP_2024_UKWON,
     }
 
     dest = RESULTS / 'cumulative_welfare.json'
@@ -194,8 +191,8 @@ def main():
         print(f'{demand:8s} {c["no_build_T_KRW"]:18,.1f} T {c["avoided_T_KRW"]:17,.1f} T '
               f'{p["no_build_T_KRW"]:11,.1f} T {p["avoided_T_KRW"]:11,.1f} T')
     print()
-    ctx = out['context_2040_central']
-    print(f'2040 central annual: {ctx["annual_T_KRW"]:,.2f} T KRW = USD {ctx["annual_B_USD"]:,.2f} B '
+    ctx = out[f'context_{END_YEAR}_central']
+    print(f'{END_YEAR} central annual: {ctx["annual_T_KRW"]:,.2f} T KRW = USD {ctx["annual_B_USD"]:,.2f} B '
           f'= {ctx["share_of_2024_GDP_pct"]:.3f}% of 2024 GDP')
     print(f'\nwrote {dest.relative_to(PROJECT)}')
 

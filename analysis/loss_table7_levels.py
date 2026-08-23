@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Table 7, the 2025, 2030 and 2040 rows.
+"""Table 7, the 2025, 2030 and terminal-year rows.
 
 For each cell, solves the annual welfare cost on the base and built grids, takes the value of
 the build-out as the difference, and reads the Seoul-Jeonnam spread from the base grid, at a
@@ -17,8 +17,8 @@ CELLS = [
     ('2025 base', 2025, 'realized'),
     ('2030 low', 2030, 'low'),
     ('2030 central', 2030, 'central'),
-    ('2040 low', 2040, 'low'),
-    ('2040 central', 2040, 'central'),
+    ('2038 low', 2038, 'low'),
+    ('2038 central', 2038, 'central'),
 ]
 MONTHS = [mo for mo in range(1, 13) if m._solar_month_available(mo, year=2025)]
 
@@ -74,8 +74,8 @@ def main():
         a = results[(0.0, label)]; b = results[(0.005, label)]
         print(f"{label:<14} | {a['v_grid_bkrw']:>15,.1f} {b['v_grid_bkrw']:>10,.1f} | "
               f"{a['spread']:>9.1f} {b['spread']:>8.1f}")
-    print('\nValidation — 2040 central current-grid W (should be ~6,823.5 B KRW):',
-          f"{results[(0.0, '2040 central')]['w_cur_bkrw']:,.1f} B KRW")
+    print('\nValidation — 2038 central current-grid W, compare the main sweep:',
+          f"{results[(0.0, '2038 central')]['w_cur_bkrw']:,.1f} B KRW")
     import json
     with open(os.path.join(m.RESULTS.__str__(), 'loss_table7_levels.json'), 'w') as f:
         json.dump({f'{k[0]}|{k[1]}': v for k, v in results.items()}, f, indent=2)

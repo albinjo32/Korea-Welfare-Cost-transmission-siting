@@ -80,19 +80,26 @@ def record(name, source, model_val, raw_val, basis, note="", tol=None):
         status = "MISSING"
         pct = None
     else:
-        pct = (model_val - raw_val) / raw_val if raw_val else 0.0
-        a = abs(pct)
-        if tol is not None:
-            status = "PASS" if a <= tol else "FAIL"
+        if raw_val == 0:
+            # A zero expected value has no percentage scale. Treating it as a 0% difference made
+            # every check that expects zero pass regardless of the model value, which is how a
+            # vacuous check hides. Compare exactly instead.
+            pct = 0.0 if model_val == 0 else float("inf")
+            status = "PASS" if model_val == 0 else "FAIL"
         else:
-            status = "PASS" if a <= WARN_TOL else ("WARN" if a <= FAIL_TOL else "FAIL")
+            pct = (model_val - raw_val) / raw_val
+            a = abs(pct)
+            if tol is not None:
+                status = "PASS" if a <= tol else "FAIL"
+            else:
+                status = "PASS" if a <= WARN_TOL else ("WARN" if a <= FAIL_TOL else "FAIL")
     rows_out.append({
         "input": name, "source_file": source, "basis": basis,
         "model_value": model_val, "raw_value": raw_val,
         "pct_diff": None if pct is None else round(pct * 100, 2),
         "status": status, "note": note,
     })
-    pshow = "   n/a " if pct is None else f"{pct*100:+6.2f}%"
+    pshow = "   n/a " if pct is None else ("    inf" if pct == float("inf") else f"{pct*100:+6.2f}%")
     print(f"  [{status:7s}] {name:28s} model={model_val:<10} raw={raw_val}  Δ={pshow}  {note}")
     return status
 
@@ -258,7 +265,8 @@ def check_plan():
     What each check here can and cannot catch is worth being plain about. The capacity and demand
     rows compare the model against that file, and the model now reads that file, so they cannot
     catch an error in the file itself: they catch a constant that has been re-hardcoded and left to
-    drift. The midpoint rows check a derivation rule. The low_equals_plan rows are the strong ones,
+    drift. The horizon rows assert that nothing was invented past 2038. The low_equals_plan rows
+    are the strong ones,
     because the two sides are computed independently: the left runs the whole demand pipeline,
     netting the plan's own sector lines out and the model's paths back in and applying the
     demand-management wedge, while the right is a plain read of the published figure. Breaking any
@@ -272,37 +280,36 @@ def check_plan():
     import demand_forecast as df
     src = "data/bple_11th_official.csv"
 
-    # Capacity anchors, GW in the file, MW in the model.
+    # Capacity anchors, GW in the file, MW in the model. Every forecast year the model solves is a
+    # year the plan publishes on the committed basis, so all three are checked with no exceptions
+    # and no derivation rules. There is nothing left to interpolate or extend.
     for carrier, var in (("nuclear", "Nuclear capacity"), ("coal", "Coal capacity"),
                          ("lng", "LNG capacity"), ("solar", "Solar capacity"),
                          ("wind", "Wind capacity")):
-        for year in (2030, 2038):
-            plan = ab._plan_gw(var, year)
-            model = ab.CAPACITY_PATH_MW[carrier][2030 if year == 2030 else 2040]
-            if year == 2038 and carrier in ("solar", "wind"):
-                continue          # 2040 extends the slope rather than holding the 2038 level
-            record(f"cap_{carrier}_{year}", src, model, plan, "plan nameplate MW", tol=1e-9)
+        for year in ab.PLAN_YEARS:
+            record(f"cap_{carrier}_{year}", src, ab.CAPACITY_PATH_MW[carrier][year],
+                   ab._plan_gw(var, year), "plan committed nameplate MW", tol=1e-9)
 
-    # Between-node and beyond-horizon rules.
-    for carrier in ("nuclear", "coal", "lng", "solar", "wind"):
-        c = ab.CAPACITY_PATH_MW[carrier]
-        record(f"cap_{carrier}_2035_midpoint", "derivation rule", c[2035],
-               (c[2030] + c[2040]) // 2, "midpoint of the 2030 and 2040 nodes", tol=1e-9)
+    # The model must carry no capacity node beyond the plan horizon. Stated as the latest year
+    # present rather than as a count, so the expected value is non-zero and the check has scale.
+    horizon = max(ab.PLAN_YEARS)
+    for carrier in ab.CAPACITY_PATH_MW:
+        record(f"cap_{carrier}_latest_year", "horizon rule", max(ab.CAPACITY_PATH_MW[carrier]),
+               horizon, f"no capacity node past {horizon}", tol=1e-9)
 
-    # The paper's claim that the low scenario is the plan as published. Testable only at the two
-    # years the plan publishes. The plan's horizon ends at 2038 and it contains no 2040 figure, so
-    # the model's 2040 demand is the authors' extension of the plan's terminal slope and is
-    # reported below rather than checked, since checking it would only compare it with itself.
+    # The paper's claim that the low scenario is the plan as published. This is the strong check:
+    # the two sides are computed independently. The left runs the whole demand pipeline, netting
+    # the plan's own sector lines out and the model's paths back in and applying the
+    # demand-management wedge, while the right is a plain read of the published figure. Breaking
+    # any step of that arithmetic makes it fail. It is now testable at all three solved years,
+    # because the plan publishes its demand path year by year rather than only at endpoints.
     plan_target = df._plan_table("Target electricity demand", "TWh")
-    for year in (2030, 2038):
+    for year in ab.PLAN_YEARS:
         low = df.total_forecast(year, "low")["twh_per_yr"]
         record(f"low_equals_plan_{year}", src, round(low, 1), plan_target[year],
                "low scenario reproduces 목표수요", tol=1e-9)
-    print(f"  [NOTE   ] 2040 demand is not a plan figure. The plan ends at 2038. "
-          f"Model 2040: target {df.BPLE_TARGET_TWH[2040]}, base {df.BPLE_BASE_TWH[2040]} TWh, "
-          f"the authors' extension of its terminal slope.")
 
-    # Demand series.
+    # Demand series, every published year.
     for label, table, var in (("target", df.BPLE_TARGET_TWH, "Target electricity demand"),
                               ("base", df.BPLE_BASE_TWH, "Base electricity demand"),
                               ("dc", df.BPLE_DC_TWH, "Data center demand"),
@@ -310,6 +317,9 @@ def check_plan():
         plan = df._plan_table(var, "TWh")
         for year, value in sorted(plan.items()):
             record(f"demand_{label}_{year}", src, table[year], value, "plan TWh", tol=1e-9)
+        # and nothing invented past the horizon
+        record(f"demand_{label}_latest_year", "horizon rule", max(table), max(ab.PLAN_YEARS),
+               f"no {label} demand row past {max(ab.PLAN_YEARS)}", tol=1e-9)
 
 
 def main():

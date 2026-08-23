@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Table 7, the value-of-build-out column at 2040.
+"""Table 7, the value-of-build-out column at the terminal year.
 
 Computed as C(base) - C(built) on the constrained solves, with no frictionless benchmark. The
 benchmark is grid-independent only when the model is lossless, so under losses the two must be
@@ -14,7 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import approach_b_pypsa_counterfactual as m
 m.SKIP_CACHE = True
 
-CELLS = [('2040 low', 2040, 'low'), ('2040 central', 2040, 'central')]
+TERMINAL_YEAR = 2038
+CELLS = [(f'{TERMINAL_YEAR} low', TERMINAL_YEAR, 'low'),
+         (f'{TERMINAL_YEAR} central', TERMINAL_YEAR, 'central')]
 MONTHS = [mo for mo in range(1, 13) if m._solar_month_available(mo, year=2025)]
 
 

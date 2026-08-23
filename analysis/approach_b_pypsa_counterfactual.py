@@ -42,7 +42,7 @@ GEN_SHARE = {
 # sales (contract_type powerUsage), all four years complete (17 metros × 12 months, gaps
 # re-pulled from source 2026-07-20; no imputation). A multi-year normal (not a single year)
 # per the levels-vs-shapes split: shares carry weather/economic noise and propagate into the
-# 2030/2040 forecast, so they are de-noised over the recent window. Old-admin metro names
+# 2030/2035/2038 forecast, so they are de-noised over the recent window. Old-admin metro names
 # (전라북도→전북특별자치도, 강원도→강원특별자치도) folded together. Reproduces the earlier
 # EPSIS-2024 single-year shares to <0.3 pp, cross-validating the source.
 DEMAND_SHARE = {
@@ -153,7 +153,9 @@ FAST_GRID_CORRIDORS = [
 # Grid build-out phasing and delivery fraction. Compared in the paper:
 #   'plan'   : each corridor energises at its own commission year (2031/36/38).
 #   'by2030' : the whole programme complete by 2030, the acceleration case.
-#   'by2040' : the whole programme complete by 2040, which equals 'plan' at the 2030 and 2040 nodes.
+#   'by2038' : the whole programme complete only at the plan horizon. Equals 'plan' at the 2038
+#              node, since the last corridors commission in 2038 anyway, and withholds all relief
+#              at 2030 and 2035.
 # EPRG_DELIVERY scales announced capacity of not-yet-in-service corridors (100/75/50% delivery risk).
 GRID_SCHEME = os.environ.get('EPRG_GRID_SCHEME', 'plan')
 GRID_DELIVERY = float(os.environ.get('EPRG_DELIVERY', '1.0'))
@@ -162,8 +164,8 @@ def _fast_corridor_active(commission_year, model_year, scheme):
     """Whether a fast-grid corridor is in service in model_year under a phasing scheme."""
     if scheme == 'by2030':
         eff = 2030
-    elif scheme == 'by2040':
-        eff = 2040
+    elif scheme == 'by2038':
+        eff = 2038
     else:  # 'plan'
         eff = commission_year
     return model_year >= eff
@@ -233,31 +235,32 @@ MONTHLY_NUCLEAR_AVAIL = {
 # a standard thermal planned-outage derate and let the LP reproduce the observed seasonality.
 COAL_AVAILABILITY = 0.85
 
-# Generation-capacity expansion path (national nameplate MW, grid-connected/market basis) from the
-# 11th BPLE (제11차 전력수급기본계획, MOTIE, finalized Feb 2025; horizon 2038). 2024 = verified KPX
-# base. 2030 = interpolated toward the 2038 endpoint (BPLE publishes 2030 shares + renewables only).
-# 2040 = EXTRAPOLATION (plan ends 2038): nuclear/LNG held flat 2038→2040 (no new pipeline units),
-# renewables extended on trend, and COAL → 0 per Korea's PPCA/COP30 coal-phase-out-by-2040 pledge.
-# The 12th BPLE (2026–2040, due late 2026) will supply a real 2040 endpoint. Sources: MOTIE release
-# (korea.kr 2025-02-21), KEEI/KESIS summary, Enerdata, Kim&Chang. Solar scaled by BPLE total-solar
-# ratio (27→55.7→77.2 GW); model carries grid-connected solar only (demand is metered, net of BTM).
-# Coal by 2040: BASELINE holds the plan's 2038 level (22.2 GW); the coal-phase-out is a LABELED
-# SCENARIO (EPRG_COAL_PHASEOUT=1 → 0 GW), not the default (per user, 2026-07).
-COAL_PHASEOUT_2040 = os.environ.get('EPRG_COAL_PHASEOUT', '') == '1'
-# [SOURCED — data/bple_11th_official.csv, filled from 제11차 전력수급기본계획 수정 공고(2024-2038),
-#  산업통상자원부 공고 제2025-238호. Nameplate GW; page refs in the CSV. 2024 = plan/actual base year,
-#  2030/2038 = plan, 2040 = 2-year extrapolation of the plan's 2030→2038 slope (renewables) with
-#  thermal held at the 2038 level. Solar is now the PLAN NAMEPLATE (grid-injected), replacing the
-#  earlier KPX-market-visible figure that under-counted distribution-connected PV ~3x.]
-# 2025 = realized BASIS: KPX 2025 time-weighted mean pcap (ACTUALS, not plan). This resolves the
-# prior incoherence where the 2024 column carried PLAN nuclear (26.1) and coal (39.2) rather than
-# the actual installed fleet — the "realized" run was dispatching ~9 GW less firm capacity than
-# existed. Solar 2025 = market-visible 9,874 (grid-injected), paired with the market-visible
-# profile normalisation so the realized run reproduces observed 2025 solar. Forecast 2030/2040
-# solar remains PLAN NAMEPLATE pending the Phase-2 nameplate→market-visible scaling.
-# 2035 = linear midpoint of the 2030 and 2040 plan nodes (the model's own between-node convention),
-# added so the forecast can report 2030/2035/2040 — 2035 is where the plan-schedule HVDC build-out
-# (first corridors 2031) first delivers partial relief.
+# Installed capacity path, 확정설비 (COMMITTED) basis, read from the plan transcription in
+# data/bple_11th_official.csv. Every forecast-year value is a PUBLISHED figure. Nothing is
+# interpolated and nothing is extrapolated. Page references are PDF pages of the plan, with the
+# printed page alongside; the printed numbering runs four behind.
+#   coal                   PDF p.47 (printed 43), 확정설비 path at '23 -> '30 -> '35 -> '38
+#   nuclear / LNG          PDF p.48 (printed 44), same 확정설비 path
+#   solar / wind           PDF p.105 (printed 101), 연도별 신재생에너지 설비 보급 전망 2024~2038
+#   cross-check            PDF p.49 (printed 45), '38 확정설비: 원전 31.7 / 석탄 22.2 / LNG 67.0 /
+#                          재생e 121.9 GW, and '38 solar 77,203 + wind 40,671 = 117.9 GW, which
+#                          PDF p.50 (printed 46) states as the '38 태양광·풍력 보급전망.
+# The committed basis carries no assumption about post-plan policy: it is the fleet the government
+# has contracted, built, or selected an operator for. The alternative 전원구성 전망 (outlook) basis
+# adds uncontracted new build, which would make the southern surplus depend on capacity nobody has
+# committed to.
+# 2038 is the plan horizon and the terminal model year. There is deliberately NO 2040 node. A
+# committed series cannot be extended past the point where commitments stop being recorded, and the
+# 12th BPLE (2026-2040), which would supply a real 2040 endpoint, is not published.
+# 2024/2025 are REALIZED, not plan: KPX time-weighted mean available capacity. 2025 solar is
+# market-visible 9,874 MW (grid-injected), paired with the market-visible profile normalisation.
+# Forecast-year solar is plan nameplate, converted to a market-visible equivalent in solar_pnom_mw().
+# Coal at 2038 holds the plan's committed 22.2 GW. The full phase-out is a LABELED SCENARIO
+# (EPRG_COAL_PHASEOUT=1), not the default: it reflects Korea's PPCA/COP30 pledge, which the plan
+# itself does not schedule.
+COAL_PHASEOUT = os.environ.get('EPRG_COAL_PHASEOUT', '') == '1'
+
+
 def _plan_gw(variable, year):
     """One capacity figure from the plan transcription, in MW."""
     import csv
@@ -269,34 +272,20 @@ def _plan_gw(variable, year):
     raise SystemExit(f'no plan capacity for {variable!r} in {year}')
 
 
-# 2030 and 2038 come from the plan transcription. 2025 is the KPX actual fleet, 2035 the midpoint
-# of the 2030 and 2040 nodes, and 2040 extends the plan: thermal held at its 2038 level, renewables
-# carried two years further on the plan's own 2030 to 2038 slope.
-_P = {c: {y: _plan_gw(v, y) for y in (2030, 2038)}
+PLAN_YEARS = (2030, 2035, 2038)
+_P = {c: {y: _plan_gw(v, y) for y in PLAN_YEARS}
       for c, v in (('nuclear', 'Nuclear capacity'), ('coal', 'Coal capacity'),
                    ('lng', 'LNG capacity'), ('solar', 'Solar capacity'), ('wind', 'Wind capacity'))}
-
-
-def _extend_to_2040(carrier):
-    """The plan ends at 2038. Thermal is held at its 2038 level; renewables continue on the
-    plan's own 2030 to 2038 slope, rounded to the nearest 100 MW."""
-    a, b = _P[carrier][2030], _P[carrier][2038]
-    if carrier in ('nuclear', 'coal', 'lng'):
-        return b
-    return round((b + (b - a) / 8 * 2) / 100) * 100
-
-
-# 2025 is the KPX actual fleet, not the plan. 2030 and 2038 are the plan. 2040 extends it, and
-# 2035 is the midpoint of the 2030 and 2040 nodes, the model's convention between plan nodes.
-_C2040 = {c: _extend_to_2040(c) for c in _P}
-_C2040['coal'] = 0 if COAL_PHASEOUT_2040 else _C2040['coal']
+# 2024 and 2025 are the realized fleet, not the plan.
 _ACTUAL_2025 = {'nuclear': 31650, 'coal': 44186, 'lng': 51176, 'solar': 9874, 'wind': 2269}
 _BASE_2024 = {'nuclear': 26100, 'coal': 39200, 'lng': 48474, 'solar': 28150, 'wind': 1900}
 CAPACITY_PATH_MW = {
-    c: {2025: _ACTUAL_2025[c], 2024: _BASE_2024[c], 2030: _P[c][2030],
-        2035: (_P[c][2030] + _C2040[c]) // 2, 2040: _C2040[c]}
-    for c in _P
+    c: {2024: _BASE_2024[c], 2025: _ACTUAL_2025[c], **_P[c]} for c in _P
 }
+if COAL_PHASEOUT:
+    # Half the 2030 committed level at 2035, none at the horizon.
+    CAPACITY_PATH_MW['coal'][2035] = _P['coal'][2030] // 2
+    CAPACITY_PATH_MW['coal'][2038] = 0
 
 # Offshore/onshore wind siting shares [BPLE: 14.3 GW offshore by 2030 on SW/S coast; east onshore].
 WIND_SHARE = {
@@ -434,7 +423,7 @@ def build_typical_solar_profile(month, years=(2022, 2023, 2024, 2025)):
     Used for FORECAST years only (realized years use their own actual-weather profile). Each year's
     month is loaded via load_solar_profiles (already CF-normalised on that year's market-visible
     capacity), aligned by (day, hour), and averaged across years — de-noising single-year weather in
-    the 2030/2040 results. Rebuilt on the 2025 calendar for a canonical snapshot index.
+    the 2030/2035/2038 results. Rebuilt on the 2025 calendar for a canonical snapshot index.
     """
     ck = (month, years)
     if ck in _TYPICAL_SOLAR_CACHE:
@@ -640,7 +629,7 @@ def build_network(solar_profiles, demand_profiles, transmission_scale=1.0, grid_
     assert abs(sum(coal_locations.values()) - 42708) <= 3, "coal split must reconcile to KPX total"
     # Coal availability = planned-outage derate (0.85); observed seasonal output is left to the LP
     # (coal is mid-merit, economically dispatched). Must-run floor 0.20 of nameplate [ESTIMATE].
-    coal_locations = _scale_locations(coal_locations, CAPACITY_PATH_MW['coal'][year])  # →0 by 2040
+    coal_locations = _scale_locations(coal_locations, CAPACITY_PATH_MW['coal'][year])  # 22.2 GW committed at 2038
     for prov, cap in coal_locations.items():
         n.add("Generator", f"coal_{prov}", bus=prov, carrier="coal",
               p_nom=cap, p_max_pu=coal_avail, p_min_pu=min(0.20, coal_avail * 0.9),
@@ -668,7 +657,7 @@ def build_network(solar_profiles, demand_profiles, transmission_scale=1.0, grid_
         n.add("Generator", f"lng_{prov}", bus=prov, carrier="lng",
               p_nom=cap, p_min_pu=0.0, marginal_cost=162.5)  # [SOURCED] KPX 연료비단가 2022–2025 mean (won/kWh)
 
-    # Wind [11th BPLE]: new offshore/onshore build-out (0 in 2024 → 18.3 GW 2030 → ~44 GW 2040).
+    # Wind [11th BPLE p.105]: new offshore/onshore build-out (1.9 GW 2024 -> 18.3 2030 -> 40.7 2038).
     # Sited on the SW/S coast (offshore) + east coast per BPLE. Modeled with a flat availability
     # factor (WIND_CF=0.35) as a first-order proxy — no Korean hourly wind profile is in the repo
     # (disclosed simplification; a real anti-solar-correlated profile is a future upgrade). Cheap
@@ -905,7 +894,7 @@ def build_scenarios_fullforecast():
     Excludes months without solar data availability (June, Nov, Dec per 2026-04-23 state).
     """
     scenarios = []
-    fc_years = [int(y) for y in os.environ.get('EPRG_FORECAST_YEARS', '2030,2035,2040').split(',')]
+    fc_years = [int(y) for y in os.environ.get('EPRG_FORECAST_YEARS', '2030,2035,2038').split(',')]
     for year in fc_years:
         for scenario in ['low', 'central', 'high']:
             for grid in ['current', 'fast']:
@@ -1027,7 +1016,7 @@ def build_scenarios_dc_allocation(year=2030, scenario='central',
     return scenarios
 
 
-def build_scenarios_dc_realloc(years=(2030, 2040), scenario='central',
+def build_scenarios_dc_realloc(years=(2030, 2038), scenario='central',
                                 allocations=('as_announced', 'policy_dispersed',
                                              'renewable_following')):
     """LOCATIONAL-SIGNALS EXPERIMENT (2026-07 redesign): hold the DC total FIXED at the (year,
@@ -1072,7 +1061,7 @@ def build_scenarios_dc_realloc(years=(2030, 2040), scenario='central',
     return scenarios
 
 
-def build_scenarios_siting(years=(2035, 2040), scenario='central'):
+def build_scenarios_siting(years=(2035, 2038), scenario='central'):
     """Phase 2d — combined AI-load siting experiment (new-loads-only), no-build (current) grid.
 
     Existing DC + fab STOCK is held at its actual geography; only the post-2024 INCREMENT is
@@ -1283,7 +1272,7 @@ def run_scenario(cfg):
                                           sum(MONTHLY_NUCLEAR_AVAIL.values()) / 12)
     # Generation-capacity year: forecast scenarios follow the BPLE expansion path; realized
     # scenarios use their own calendar year (2025 basis / 2024 regression). Snap to the nearest
-    # path node (2024/2025/2030/2040).
+    # path node (2024/2025/2030/2035/2038).
     cap_year = cfg.get('forecast_year') if cfg.get('use_forecast') else cfg.get('year', 2024)
     cap_year = min(CAPACITY_PATH_MW['nuclear'].keys(), key=lambda y: abs(y - cap_year))
     n_c = build_network(solar, demand, transmission_scale=1.0, grid_mode=grid_mode, voll=voll,
@@ -1433,7 +1422,7 @@ def _add_voll_sensitivity(annual, mode_label):
         sub['voll_won_kwh'] = voll
         # CORRECT rescaling of the syscost metric. Only the UNSERVED component scales with VoLL;
         # REDISPATCH is a fuel cost and is VoLL-invariant. (The earlier code scaled the whole
-        # welfare figure, which double-counted VoLL into the fuel term — material at 2040-low,
+        # welfare figure, which double-counted VoLL into the fuel term — material at the terminal-year low case,
         # where redispatch is 87% of syscost.)
         # No re-solve is needed: load-shedding here is physically determined (a province sheds when
         # it cannot import enough) and there is NO generator priced between LNG (80 won/kWh) and the
@@ -1469,7 +1458,7 @@ def scenario_tag():
     dc_lf = os.environ.get('EPRG_DC_LF')
     if dc_lf is not None and float(dc_lf) != 0.50:
         parts.append(f'lf{int(round(float(dc_lf) * 100))}')
-    if COAL_PHASEOUT_2040:
+    if COAL_PHASEOUT:
         parts.append('coal0')
     if os.environ.get('EPRG_NO_DSM', '') == '1':
         parts.append('nodsm')
@@ -1482,7 +1471,7 @@ def scenario_tag():
     if LINK_LOSS_PER_100KM:
         parts.append(f'loss{LINK_LOSS_PER_100KM:g}'.replace('.', 'p'))
     yrs = os.environ.get('EPRG_FORECAST_YEARS')
-    if yrs and yrs != '2030,2035,2040':
+    if yrs and yrs != '2030,2035,2038':
         parts.append('y' + yrs.replace(',', '-'))
     return ('_' + '_'.join(parts)) if parts else ''
 
@@ -1631,18 +1620,18 @@ def main():
     elif mode == 'siting':
         print("=" * 70)
         print("APPROACH B: Phase 2d combined AI-load SITING (new-loads-only, no-build grid)")
-        print("DC main (3 scenarios) + fab extreme (2026 plan) + combined maximal; 2035/2040 central.")
+        print("DC main (3 scenarios) + fab extreme (2026 plan) + combined maximal; 2035/2038 central.")
         print("=" * 70)
         scenarios = build_scenarios_siting()
         mode_label = 'siting'
-    elif mode == 'forecast_2030_2040':
+    elif mode in ('forecast_2030_2038', 'forecast_2030_2040'):
         print("=" * 70)
-        print("APPROACH B: Forecast Matrix 2030/2040 (2 yr x 3 scen x 2 grid x 12 mo)")
+        print("APPROACH B: Forecast Matrix 2030/2035/2038 (3 yr x 3 scen x 2 grid x 12 mo)")
         print("Uses evidence-based forecast from analysis/demand_forecast.py")
         print("2024 is reported separately via --mode realized_2024.")
         print("=" * 70)
         scenarios = build_scenarios_fullforecast()
-        mode_label = 'forecast_2030_2040'
+        mode_label = 'forecast_2030_2038'
     elif mode == 'dc_allocation':
         print("=" * 70)
         print(f"APPROACH B: DC Allocation Sweep ({DC_BOOST_DEFAULT_MW:,} MW boost)")
@@ -1654,16 +1643,16 @@ def main():
     elif mode == 'dc_realloc':
         print("=" * 70)
         print("APPROACH B: DC Re-allocation (Option A, 2026-06-24) — no +10 GW boost")
-        print("2 years (2030, 2040) x 2 allocations x 2 grids x 12 months")
+        print("2 years (2030, 2038) x 2 allocations x 2 grids x 12 months")
         print("capital_heavy = current forecast (default DC shares); solar_following")
         print("= same total demand with DC re-allocated to high-PV provinces.")
         print("=" * 70)
         scenarios = build_scenarios_dc_realloc()
         mode_label = 'dc_realloc'
     elif mode == 'full_forecast':
-        # Back-compat: previous default. Emits 2030/2040 only post-rewrite.
+        # Back-compat alias for the forecast matrix; emits whatever EPRG_FORECAST_YEARS holds.
         print("=" * 70)
-        print("APPROACH B: Full-Forecast Matrix (2030/2040 x 3 scen x 2 grid x 12 mo)")
+        print("APPROACH B: Full-Forecast Matrix (2030/2035/2038 x 3 scen x 2 grid x 12 mo)")
         print("=" * 70)
         scenarios = build_scenarios_fullforecast()
         mode_label = 'fullforecast'

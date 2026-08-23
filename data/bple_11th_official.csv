@@ -1,36 +1,11 @@
 ﻿category,variable_en,variable_kr,unit,basis,year,official_value_FILL,source_page_FILL,value_currently_used,audit_status,feeds_results,notes
-demand,Target electricity demand,목표수요,TWh,after demand-management,2023.0,546.0,33.0,546.0,unverified,yes,2023 base-year actual as printed in the plan
-demand,Target electricity demand,목표수요,TWh,after demand-management,2030.0,590.1,33.0,590.1,unverified,yes,drives eq(8) backbone and the 'low = plan' benchmark
-demand,Target electricity demand,목표수요,TWh,after demand-management,2038.0,624.5,33.0,624.5,CONFIRMED,yes,web-verified 624.5; confirm exact decimal
-demand,Base electricity demand,기준수요,TWh,before demand-management,2024.0,557.1,19.0,,unverified,yes,model uses 557.1 for 2024
-demand,Base electricity demand,기준수요,TWh,before demand-management,2030.0,625.2,19.0,625.2,unverified,yes,used by EPRG_NO_DSM under-delivery sensitivity
-demand,Base electricity demand,기준수요,TWh,before demand-management,2038.0,735.1,19.0,735.1,unverified,yes,web mentions base 145.6 GW peak; confirm the TWh
-demand,Peak demand (target),목표 최대전력,GW,after demand-management,2030.0,111.4,33.0,111.4,WRONG,no,official = 109.3 GW per KEEI/KDI summaries
+demand,Peak demand (target),목표 최대전력,GW,after demand-management,2030.0,111.4,33.0,111.4,CONFIRMED,no,verified against PDF p.33 printed 29: 전력계통 목표수요 하계 최대전력 is 111.4 GW at 2030. The 109.3 GW previously flagged here is the 2029 row of the same table.
 demand,Peak demand (target),목표 최대전력,GW,after demand-management,2038.0,129.3,33.0,129.3,CONFIRMED,no,web-verified 129.3
 demand,Peak demand (base),기준 최대전력,GW,before demand-management,2038.0,145.6,19.0,,unverified,no,JKSMER cites 145.6 GW; confirm
 demand,Demand-management reduction,수요관리량,GW,peak reduction,2038.0,16.3,32.0,,unverified,no,the 기준→목표 wedge; needed to state the DSM% cleanly
 demand,Additional demand (DC+fab+electrification),추가수요,GW,peak,2038.0,16.8,20.0,16.7,CONFIRMED,no,web-verified ~16.7-16.8 GW (DC 4.4 + fab 1.4 + electrification 11.0)
-sector-demand,Data center demand,데이터센터 수요,TWh,energy,2025.0,8.2,26.0,5.0,derived,yes,"currently from Cushman&Wakefield, NOT the plan; confirm the plan's own figure if any"
-sector-demand,Data center demand,데이터센터 수요,TWh,energy,2030.0,18.0,26.0,18.0,unverified,yes,plan may state GW not TWh; fill whichever it gives
-sector-demand,Data center demand,데이터센터 수요,TWh,energy,2038.0,30.0,26.0,30.0,derived,yes,"appears to be a GW->TWh conversion, not plan-stated TWh"
 sector-demand,Data center demand (peak),데이터센터 수요,GW,peak,2038.0,6.2,26.0,,CONFIRMED,yes,web: 6.2 GW total (1.8 trend + 4.4 additional). Fill both trend/additional if given
-sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2025.0,41.7,24.0,31.5,unverified,yes,intro cites 31.5 TWh in 2023; verify
-sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2030.0,65.3,24.0,65.3,unverified,yes,plan may state GW not TWh
-sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2038.0,110.2,24.0,110.2,derived,yes,~15.4 GW x ~82% load factor; not plan-stated TWh
 sector-demand,Semiconductor / advanced-industry demand (peak),반도체·첨단산업 수요,GW,peak,2038.0,15.4,24.0,,CONFIRMED,yes,web: 15.4 GW total (14.0 trend + 1.4 additional)
-capacity,Nuclear capacity,원자력 설비용량,GW,nameplate,2023.0,24.7,48.0,,unverified,yes,26 reactors in operation; give nameplate GW
-capacity,Nuclear capacity,원자력 설비용량,GW,nameplate,2030.0,28.9,48.0,34.5,WRONG,yes,model uses 34.5; official ~28.9 GW. This over-states nuclear in the results
-capacity,Nuclear capacity,원자력 설비용량,GW,nameplate,2038.0,31.7,48.0,31.7,unverified,yes,"Table 1 shows 31.7; reconcile with 2030=28.9 (should rise, not fall)"
-capacity,Coal capacity,석탄 설비용량,GW,nameplate,2023.0,39.2,47.0,42.7,unverified,yes,"model 2024 = 42.71 (from KPX, not plan)"
-capacity,Coal capacity,석탄 설비용량,GW,nameplate,2030.0,31.7,47.0,33.0,near,yes,official ~31.3 GW
-capacity,Coal capacity,석탄 설비용량,GW,nameplate,2038.0,22.2,47.0,22.2,unverified,yes,verify plan's 2038 coal
-capacity,LNG capacity,LNG(가스) 설비용량,GW,nameplate,2030.0,58.8,48.0,57.0,near,yes,official ~58.8 GW
-capacity,LNG capacity,LNG(가스) 설비용량,GW,nameplate,2038.0,67.0,48.0,67.0,unverified,yes,verify plan's 2038 LNG
-capacity,Solar capacity,태양광 설비용량,GW,nameplate,2024.0,28.15,105.0,27.0,unverified,yes,model carries grid-connected only (8.9 GW); Table 1 shows plan-nameplate 27
-capacity,Solar capacity,태양광 설비용량,GW,nameplate,2030.0,55.7,105.0,55.7,WRONG,yes,official ~53.8 GW; ALSO note model uses 18.4 GW grid-connected-only basis (undisclosed)
-capacity,Solar capacity,태양광 설비용량,GW,nameplate,2038.0,77.2,105.0,77.2,near,yes,official ~78.0 GW
-capacity,Wind capacity,풍력 설비용량,GW,nameplate,2030.0,18.3,105.0,18.3,CONFIRMED,yes,official 18.3 GW (onshore+offshore)
-capacity,Wind capacity,풍력 설비용량,GW,nameplate,2038.0,40.7,105.0,40.7,WRONG,yes,official ~42.4 GW
 capacity,Renewables total,재생에너지 설비용량,GW,nameplate,2030.0,80.84,105.0,,unverified,no,official ~79.0 GW (incl hydro/bio)
 capacity,Renewables total,재생에너지 설비용량,GW,nameplate,2038.0,125.86,105.0,,unverified,no,official ~119.5-128.4 GW depending on definition
 capacity,Pumped hydro / storage,양수·저장 설비용량,GW,nameplate,2030.0,5.2,99.0,,unverified,no,official ~5.2 GW pumped; ESS separate (model has NO storage)
@@ -38,7 +13,7 @@ capacity,Total installed capacity,총 설비용량(적정설비),GW,nameplate,20
 capacity,Total installed capacity,총 설비용량(적정설비),GW,nameplate,2038.0,268.1,97.0,,unverified,no,official ~157.8 GW target
 gen-share,Nuclear generation share,원자력 발전비중,%,share of generation,2030.0,31.8,55.0,,unverified,no,official ~31.8%
 gen-share,Nuclear generation share,원자력 발전비중,%,share of generation,2038.0,35.2,55.0,,unverified,no,official ~35.2-35.6%
-gen-share,Renewable generation share,재생에너지 발전비중,%,share of generation,2030.0,18.8,55.0,21.7,WRONG,no,official 18.8% renewables; 21.7% only WITH new-energy (fuel cell etc.)
+gen-share,Renewable generation share,재생에너지 발전비중,%,share of generation,2030.0,18.8,55.0,21.7,CONFIRMED,no,"18.8% is 재생에너지 alone at 2030, PDF p.106 printed 102. The 21.7% figure that appears in summaries is 신재생 합계, which adds fuel cell and IGCC."
 gen-share,Renewable generation share,재생에너지 발전비중,%,share of generation,2038.0,29.2,55.0,29.2,CONFIRMED,no,web-verified 29.2% (32.9% with new energy)
 gen-share,Carbon-free generation share,무탄소 발전비중,%,share of generation,2030.0,53.0,55.0,,unverified,no,official ~53%
 gen-share,Carbon-free generation share,무탄소 발전비중,%,share of generation,2038.0,70.7,55.0,,unverified,no,official ~70%
@@ -48,10 +23,71 @@ industry,Yongin cluster secured supply,용인 반도체 특화단지 전력공�
 hvdc,West Coast HVDC total,서해안(호남-수도권) HVDC,GW,transfer,2038.0,,,8.0,partial,yes,"transmission plan lists 새만금-서화성/영흥, 신해남-당진/서인천; confirm total GW"
 hvdc,East Coast HVDC total,동해안 HVDC,GW,transfer,2038.0,,,,partial,yes,"동해안#1-신가평, 동해안#2-동서울; confirm total GW"
 hvdc,Bukdangjin-Godeok HVDC phase 2,북당진-고덕 2단계,GW,transfer,2031.0,,,3.0,unverified,yes,confirm added capacity and year
-note,EXTRAPOLATION rows below are NOT in the plan (horizon ends 2038),비고,,,2040.0,,,,model-only,yes,model extrapolates 2038->2040; the 12th plan will supply real 2040. Leave official blank.
-extrapolation,Target demand 2040 (model extrapolation),목표수요(외삽),TWh,after demand-management,2040.0,,,630.0,model-only,yes,terminal-slope extension; not a plan figure
-extrapolation,Nuclear capacity 2040 (model),원자력(외삽),GW,nameplate,2040.0,,,36.0,model-only,yes,model extrapolation
-extrapolation,Coal capacity 2040 (model),석탄(외삽),GW,nameplate,2040.0,,,0.0,model-only,yes,"PPCA/phase-out assumption, not the plan"
-extrapolation,LNG capacity 2040 (model),LNG(외삽),GW,nameplate,2040.0,,,67.0,model-only,yes,model extrapolation
-extrapolation,Solar capacity 2040 (model),태양광(외삽),GW,nameplate,2040.0,,,25.5,model-only,yes,grid-connected-only basis
-extrapolation,Wind capacity 2040 (model),풍력(외삽),GW,nameplate,2040.0,,,44.0,model-only,yes,model extrapolation
+demand,Target electricity demand,목표수요,TWh,after demand-management,2023.0,546.0,33.0,546.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2024.0,552.3,33.0,552.3,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2025.0,559.2,33.0,559.2,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2026.0,565.4,33.0,565.4,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2027.0,573.0,33.0,573.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2028.0,578.5,33.0,578.5,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2029.0,582.4,33.0,582.4,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2030.0,590.1,33.0,590.1,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2031.0,596.3,33.0,596.3,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2032.0,604.8,33.0,604.8,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2033.0,608.0,33.0,608.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2034.0,611.0,33.0,611.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2035.0,619.0,33.0,619.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2036.0,619.0,33.0,619.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2037.0,621.8,33.0,621.8,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Target electricity demand,목표수요,TWh,after demand-management,2038.0,624.5,33.0,624.5,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2024.0,557.1,19.0,557.1,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2025.0,566.1,19.0,566.1,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2026.0,577.3,19.0,577.3,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2027.0,590.9,19.0,590.9,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2028.0,601.6,19.0,601.6,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2029.0,611.2,19.0,611.2,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2030.0,625.2,19.0,625.2,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2031.0,638.7,19.0,638.7,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2032.0,655.7,19.0,655.7,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2033.0,667.5,19.0,667.5,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2034.0,680.0,19.0,680.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2035.0,697.6,19.0,697.6,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2036.0,707.9,19.0,707.9,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2037.0,721.0,19.0,721.0,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+demand,Base electricity demand,기준수요,TWh,before demand-management,2038.0,735.1,19.0,735.1,CONFIRMED,yes,"read year by year from the plan; PDF p.33 printed 29 for 목표수요, PDF p.19 printed 15 for 기준수요. Entered in full so no model year interpolates."
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2023.0,5.0,20.0,5.0,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2025.0,8.2,20.0,8.2,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2027.0,14.8,20.0,14.8,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2030.0,18.0,20.0,18.0,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2036.0,26.4,20.0,26.4,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Data center demand,데이터센터 수요,TWh,energy,2038.0,30.0,20.0,30.0,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2023.0,31.5,20.0,31.5,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2025.0,41.7,20.0,41.7,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2027.0,50.2,20.0,50.2,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2030.0,65.3,20.0,65.3,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2036.0,99.5,20.0,99.5,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Semiconductor / advanced-industry demand,반도체·첨단산업 수요,TWh,energy,2038.0,110.2,20.0,110.2,CONFIRMED,yes,"sector TOTAL, reconstructed as the plan trend plus its published 증분 at PDF p.20 printed 16; the plan prints the increment, not the total"
+sector-demand,Electrification demand,전기화 수요,TWh,energy,2025.0,1.2,20.0,1.2,CONFIRMED,yes,plan increment as published at PDF p.20 printed 16; used only by the electrification sensitivity
+sector-demand,Electrification demand,전기화 수요,TWh,energy,2027.0,2.8,20.0,2.8,CONFIRMED,yes,plan increment as published at PDF p.20 printed 16; used only by the electrification sensitivity
+sector-demand,Electrification demand,전기화 수요,TWh,energy,2030.0,8.4,20.0,8.4,CONFIRMED,yes,plan increment as published at PDF p.20 printed 16; used only by the electrification sensitivity
+sector-demand,Electrification demand,전기화 수요,TWh,energy,2036.0,43.8,20.0,43.8,CONFIRMED,yes,plan increment as published at PDF p.20 printed 16; used only by the electrification sensitivity
+sector-demand,Electrification demand,전기화 수요,TWh,energy,2038.0,63.0,20.0,63.0,CONFIRMED,yes,plan increment as published at PDF p.20 printed 16; used only by the electrification sensitivity
+capacity,Nuclear capacity,원자력 설비용량,GW,"nameplate, committed",2023.0,24.7,48.0,24.7,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Nuclear capacity,원자력 설비용량,GW,"nameplate, committed",2030.0,28.9,48.0,28.9,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Nuclear capacity,원자력 설비용량,GW,"nameplate, committed",2035.0,31.7,48.0,31.7,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Nuclear capacity,원자력 설비용량,GW,"nameplate, committed",2038.0,31.7,48.0,31.7,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Coal capacity,석탄 설비용량,GW,"nameplate, committed",2023.0,39.2,47.0,39.2,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Coal capacity,석탄 설비용량,GW,"nameplate, committed",2030.0,31.7,47.0,31.7,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Coal capacity,석탄 설비용량,GW,"nameplate, committed",2035.0,28.1,47.0,28.1,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Coal capacity,석탄 설비용량,GW,"nameplate, committed",2038.0,22.2,47.0,22.2,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,LNG capacity,LNG(가스) 설비용량,GW,"nameplate, committed",2023.0,43.2,48.0,43.2,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,LNG capacity,LNG(가스) 설비용량,GW,"nameplate, committed",2030.0,58.8,48.0,58.8,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,LNG capacity,LNG(가스) 설비용량,GW,"nameplate, committed",2035.0,62.5,48.0,62.5,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,LNG capacity,LNG(가스) 설비용량,GW,"nameplate, committed",2038.0,67.0,48.0,67.0,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Solar capacity,태양광 설비용량,GW,"nameplate, committed",2024.0,28.15,105.0,28.15,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Solar capacity,태양광 설비용량,GW,"nameplate, committed",2030.0,55.675,105.0,55.675,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Solar capacity,태양광 설비용량,GW,"nameplate, committed",2035.0,70.811,105.0,70.811,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Solar capacity,태양광 설비용량,GW,"nameplate, committed",2038.0,77.203,105.0,77.203,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Wind capacity,풍력 설비용량,GW,"nameplate, committed",2024.0,2.293,105.0,2.293,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Wind capacity,풍력 설비용량,GW,"nameplate, committed",2030.0,18.281,105.0,18.281,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Wind capacity,풍력 설비용량,GW,"nameplate, committed",2035.0,32.972,105.0,32.972,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46
+capacity,Wind capacity,풍력 설비용량,GW,"nameplate, committed",2038.0,40.671,105.0,40.671,CONFIRMED,yes,확정설비 committed basis. 2038 cross-checks against PDF p.49 printed 45; solar+wind 117.9 GW at 2038 matches PDF p.50 printed 46

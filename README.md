@@ -53,21 +53,21 @@ From the repository root:
 # 2025 realized basis — the calibration anchor (12 months x 2 grid states)
 python analysis/approach_b_pypsa_counterfactual.py --mode realized_2025 --fresh
 
-# Forecast matrix — Tables 5 and 8 (2030/2035/2040 x 3 demand x 2 grid x 12 months)
-python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
+# Forecast matrix — Tables 5 and 8 (2030/2035/2038 x 3 demand x 2 grid x 12 months)
+python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --fresh
 
 # Siting scenarios — Table 6
 python analysis/approach_b_pypsa_counterfactual.py --mode siting --fresh
 
 # Loss sensitivity — Table 7
-python analysis/loss_table7_levels.py           # 2025, 2030 and 2040 rows
+python analysis/loss_table7_levels.py           # 2025, 2030 and 2038 rows
 python analysis/loss_table7_2035.py             # 2035 rows
-python analysis/loss_table7_value_of_grid.py    # value-of-build-out column at 2040
+python analysis/loss_table7_value_of_grid.py    # value-of-build-out column at 2038
 
-# Cumulative and discounted cost, 2025-2040. Reads the annual rollup, no re-solve.
+# Cumulative and discounted cost, 2025-2038. Reads the annual rollup, no re-solve.
 python analysis/cumulative_welfare.py
 
-# The full sensitivity table. Reads the labelled result files, no re-solve.
+# The full sensitivity table. Reads the suffixed result files, no re-solve.
 python analysis/sensitivity_table.py
 ```
 
@@ -77,7 +77,7 @@ plain run is unaffected. `EPRG_ELEC_SCALE` scales the 11th Plan's own electrific
 suffixed filenames, so a sensitivity can never overwrite the headline:
 
 ```bash
-EPRG_ELEC_SCALE=0.0 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
+EPRG_ELEC_SCALE=0.0 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --fresh
 ```
 
 Output lands in `results/`. `--fresh` ignores any on-disk cache and re-solves everything.
@@ -97,8 +97,8 @@ progress counter, so a long stretch of solver logs is normal rather than a sign 
 Scenario variants are selected by environment variable, for example:
 
 ```bash
-EPRG_DC_LF=0.3   python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
-EPRG_DELIVERY=0.75 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2040 --fresh
+EPRG_DC_LF=0.3   python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --fresh
+EPRG_DELIVERY=0.75 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --fresh
 ```
 
 Available knobs, with their defaults:
@@ -107,10 +107,10 @@ Available knobs, with their defaults:
 |---|---|---|---|
 | `EPRG_DC_LF` | `0.50` | Data-centre load factor, converting contracted capacity to average load | `demand_forecast.py` |
 | `EPRG_SOLAR_BASIS` | `constant_btm` | Solar nameplate-to-market-visible basis; `constant_ratio` is the alternative | `approach_b...py` |
-| `EPRG_GRID_SCHEME` | `plan` | Transmission commissioning schedule; `by2030` is the acceleration sensitivity | `approach_b...py` |
+| `EPRG_GRID_SCHEME` | `plan` | Transmission commissioning schedule; `by2030` accelerates it and `by2038` delays it to the plan horizon | `approach_b...py` |
 | `EPRG_DELIVERY` | `1.0` | Share of the announced build-out actually delivered (`0.75`, `0.5`) | `approach_b...py` |
-| `EPRG_FORECAST_YEARS` | `2030,2035,2040` | Forecast years to solve | `approach_b...py` |
-| `EPRG_COAL_PHASEOUT` | unset | Set to `1` for the full 2040 coal phase-out sensitivity | `approach_b...py` |
+| `EPRG_FORECAST_YEARS` | `2030,2035,2038` | Forecast years to solve | `approach_b...py` |
+| `EPRG_COAL_PHASEOUT` | unset | Set to `1` for the full coal phase-out sensitivity | `approach_b...py` |
 | `EPRG_NO_DSM` | unset | Set to `1` to assume the plan's demand-side management does not deliver | `demand_forecast.py` |
 | `EPRG_DC_BASIS` | `variant_a` | Data-centre magnitude definition | `demand_forecast.py` |
 | `EPRG_LINK_LOSS` | `0.0` | Per-corridor ohmic loss per 100 km; Table 7 uses `0.005` | `approach_b...py` |
@@ -126,13 +126,18 @@ deterministic, so a correct environment reproduces these to within solver tolera
 **`results/reference/MANIFEST.md` maps every reference file to the table it backs and the exact
 command that regenerates it**, including each Section 6 sensitivity.
 
-Headline values, 2040 central demand, no-build grid:
+Headline values, 2038 central demand:
 
 | Quantity | Expected |
 |---|---|
-| Welfare cost, no-build grid | 68,234.6 億/yr  (6,823.5 B KRW) |
-| Welfare cost, HVDC built | 7,075.4 億/yr  (707.5 B KRW) |
-| Share of cost removed by HVDC | 90 % |
+| Welfare cost, no-build grid | 49,334.7 億/yr  (4,933.5 B KRW) |
+| Welfare cost, HVDC built | 3,253.5 億/yr  (325.3 B KRW) |
+| Share of cost removed by HVDC | 93 % |
+
+2038 is the horizon of the 11th Basic Plan and the model's terminal year. The plan publishes its
+demand path and its committed generation fleet, its 확정설비, year by year to 2038, so no input to
+this model is extrapolated beyond it. `data/bple_11th_official.csv` carries every published figure
+the model reads, with its page reference.
 | Seoul–Jeonnam price spread | 131.5 won/kWh |
 | Load shed | 0 GWh (central demand is served in full) |
 
