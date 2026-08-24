@@ -1,12 +1,5 @@
 """Assemble the full sensitivity table for the appendix, from the labelled result files.
 
-Every sensitivity run writes its own suffixed filename, so this reads them rather than
-re-solving. A file that is absent is reported as pending rather than silently skipped,
-because a quietly missing row reads as "we did not test that" when in fact we did.
-
-Filenames are built from the same suffix the model's scenario_tag() emits, so a run and the
-row that reports it cannot drift apart. Nothing here is hand-relabelled.
-
 Run:  python analysis/sensitivity_table.py
 Out:  results/sensitivity_table.csv and a markdown table on stdout
 """
@@ -19,21 +12,16 @@ PROJECT = Path(__file__).resolve().parent.parent
 RESULTS = PROJECT / 'results'
 METRIC = 'welfare_syscost_ukwon'
 
-# 2038 is the 11th Plan horizon and the model's terminal year. See the capacity-path note in
-# approach_b_pypsa_counterfactual.py for why there is no 2040 node.
 TERMINAL_YEAR = 2038
 MODE_LABEL = f'forecast_2030_{TERMINAL_YEAR}'
 
 
 def _annual(tag=''):
-    """Annual rollup filename for a run whose scenario_tag() returned `tag`."""
     return f'scenario_matrix_{MODE_LABEL}{tag}_annual.csv'
 
 
-# Runs that solve the terminal year only carry the year suffix scenario_tag() adds.
 _Y = f'_y{TERMINAL_YEAR}'
 
-# label -> (scenario_tag suffix, what the run changes). Order is the order of the appendix table.
 CASES = [
     ('Reference, plan path',             '',                    'none'),
     ('Solar basis, constant ratio',      '_ratio',               'supply'),
@@ -45,11 +33,6 @@ CASES = [
     ('Backbone +5%',                     '_bb105' + _Y,          'demand, non-AI'),
     ('Data-centre load factor 0.30',     '_lf30',                'demand, AI'),
     ('Data-centre load factor 0.80',     '_lf80' + _Y,           'demand, AI'),
-    # Losses: the HVDC relief column is deliberately suppressed. In the loss run both the
-    # constrained and the built-grid welfare are measured against a LOSSLESS benchmark, and the
-    # HVDC corridors themselves incur losses the benchmark does not, so the naive difference of
-    # the two levels is not the value of the grid. The value of the grid under losses is computed
-    # on a consistent basis by loss_table7_value_of_grid.py and reported in Table 7 from there.
     ('Network losses 0.5% per 100 km',   '_loss0p005' + _Y,      'metric convention'),
     ('HVDC delivered at 75%',            '_del75',               'grid'),
     ('HVDC delivered at 50%',            '_del50',               'grid'),
@@ -57,11 +40,9 @@ CASES = [
 ]
 
 LOSS_TAG = '_loss0p005' + _Y
-# EPRG_LINK_LOSS is a FRACTION, so the 0.5%-per-100km case is 0.005 and tags as loss0p005.
 
 
 def _find(tag):
-    """The annual rollup for a tag, preferring a live run over the shipped reference copy."""
     name = _annual(tag)
     for base in (RESULTS, RESULTS / 'reference'):
         p = base / name
@@ -81,7 +62,6 @@ def resolve_reference():
 
 
 def _pick(path, demand='central', grid='current', year=TERMINAL_YEAR):
-    """One row from a result file, tolerating single-year files that carry no year column."""
     df = pd.read_csv(path)
     m = (df.demand_mode == demand) & (df.grid == grid)
     if 'forecast_year' in df.columns:

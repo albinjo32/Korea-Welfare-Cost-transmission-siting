@@ -1,9 +1,7 @@
 # South Korea Data-Center Project Inventory (bottom-up) for the DC-sector demand forecast.
 # Compiled 2026-07 from public announcements (news, operator PR, MOTIE/KEPCO). Parallels
 # semi_fab_projects.yaml. Used for: (a) the near-term bottom-up FLOOR, (b) provincial allocation,
-# (c) validation of the scenario envelope. The national trajectory itself is set by DC_ENVELOPE_MW
-# in demand_forecast.py (baseline + tail to a cited envelope), because named projects cover only
-# ~1.5 GW of receiving capacity vs a 41.5 GW application pipeline.
+# (c) validation of the scenario envelope.
 #
 # mw          = receiving/total facility capacity (수전용량) unless cap_type: IT
 # avg_load    = mw × load_factor (see DC_LOAD_FACTOR); applied in code, not here
@@ -11,9 +9,7 @@
 # province    = 17-province model label
 #
 # PROVENANCE NOTES:
-#  - 2024 baseline DC electricity ≈ 5.0 TWh/yr ≈ 0.57 GW avg draw (MOTIE 11th BPSP via Cushman &
-#    Wakefield 2025); ~1.9 GW contracted (KDCC/KEEI 2026); 153–165 operating DCs. NOT the
-#    unverified "IEA 3.2 GW" (a direct read of the IEA Korea report found no DC figure).
+#  - 2024 baseline DC electricity ≈ 5.0 TWh/yr ≈ 0.57 GW avg draw (MOTIE 11th BPSP); ~1.9 GW contracted (KDCC/KEEI 2026); 153–165 operating DCs.
 #  - MOTIE/KEPCO pipeline = 41,467 MW / 637 facilities by 2029, but these are grid-connection
 #    APPLICATIONS; KEPCO deemed only ~11.6% timely-buildable. 11th BPLE provisions 6.2 GW DC by 2038.
 #  - SMA (Seoul+Gyeonggi+Incheon) ≈ 86% of pipeline power; policy dispersal pushes megaprojects to

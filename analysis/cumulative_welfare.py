@@ -1,17 +1,5 @@
 """Cumulative and discounted welfare cost of the spatial mismatch, 2025-2038.
 
-Answers the review comment asking for a cumulative figure alongside the annual flows.
-The dispatch model solves independent snapshot years (2030, 2035, 2038) plus a 2025
-realized anchor, so a cumulative total requires an explicit interpolation rule. That
-rule is stated here rather than buried, because it is an assumption and not a result:
-
-    annual cost is linear between adjacent solved years, and 2025 is the anchor.
-
-No re-solve is needed. This reads the canonical annual rollup only.
-
-Sources for the constants below are tagged in the established convention. Every one is
-a published figure, not an assumption.
-
 Run:  python analysis/cumulative_welfare.py
 Out:  results/cumulative_welfare.json
 """
@@ -24,28 +12,16 @@ import pandas as pd
 PROJECT = Path(__file__).resolve().parent.parent
 RESULTS = PROJECT / 'results'
 
-# --- sourced constants -------------------------------------------------------------
 
-# Real social discount rate for public investment appraisal in Korea. Lowered from 5.5%
-# by the Ministry of Economy and Finance in August 2017 and applied in the preliminary
-# feasibility study guidelines since. The reduced 3.5% long-horizon rate applies only
-# beyond 30 years, and this horizon is 16 years, so the flat rate is correct here.
-# [SOURCED — 예비타당성조사 운용지침 / 수행 총괄지침, 기획재정부, 2017-09]
+# [SOURCED — 예비타당성조사 운용지침, 기획재정부, 2017-09. Real social discount rate.]
 DISCOUNT_RATE = 0.045
 
-# Annual average market exchange rate, 2025. The manuscript's existing USD figures are
-# already on this basis, they simply never state it.
-# [FACT-WEB — FRED series AEXKOUS, annual average 1,421.40 KRW/USD for 2025]
+# [FACT-WEB — FRED AEXKOUS, 2025 annual average.]
 KRW_PER_USD = 1421.40
 
-# Korea nominal GDP, 2024, in 億 KRW. 2,549.1 trillion KRW = 25,491,000 億.
-# The mismatch cost is a future flow and this is a present denominator, so any figure
-# derived from it must name the denominator year.
-# [FACT-WEB — Bank of Korea, National Accounts, 2024 nominal GDP 2,549.1 trillion KRW]
+# [FACT-WEB — Bank of Korea National Accounts, 2024 nominal GDP 2,549.1 trillion KRW, in 億.]
 GDP_2024_UKWON = 2_549_100.0 * 10.0
 
-# 2038 is the 11th Plan horizon and the model's terminal year. See the capacity-path note in
-# approach_b_pypsa_counterfactual.py for why there is no 2040 node.
 BASE_YEAR = 2025
 END_YEAR = 2038
 MODE_LABEL = f'forecast_2030_{END_YEAR}'
@@ -53,7 +29,6 @@ CANONICAL_NAME = f'scenario_matrix_{MODE_LABEL}_annual.csv'
 
 
 def resolve_annual(results_dir):
-    """The canonical rollup, preferring a live run over the shipped reference copy."""
     for base in (results_dir, results_dir / 'reference'):
         p = base / CANONICAL_NAME
         if p.exists():
@@ -64,15 +39,10 @@ def resolve_annual(results_dir):
         'Produce one with:  python analysis/approach_b_pypsa_counterfactual.py '
         f'--mode {MODE_LABEL} --fresh')
 
-# Column carrying the paper's welfare metric, in 億원 per year.
 METRIC = 'welfare_syscost_ukwon'
 
 
 def _load_anchor():
-    """2025 realized welfare cost, the start of the interpolation.
-
-    Falls back to the shipped reference copy for the same reason as the rollup above.
-    """
     name = 'scenario_matrix_realized_2025_annual.csv'
     for base in (RESULTS, RESULTS / 'reference'):
         p = base / name
@@ -85,11 +55,6 @@ def _load_anchor():
 
 
 def _annual_path(points, anchor):
-    """Linear interpolation of annual cost over BASE_YEAR..END_YEAR.
-
-    points: {solved_year: cost}. The anchor supplies BASE_YEAR. Years beyond the last
-    solved year are not extrapolated, because the last solved year is END_YEAR.
-    """
     knots = dict(points)
     knots[BASE_YEAR] = anchor
     years = sorted(knots)
@@ -158,7 +123,6 @@ def main():
                 'avoided_ukwon': _npv(avoided, DISCOUNT_RATE),
             },
         }
-        # convenience conversions on the headline quantities
         for block in ('cumulative_undiscounted', 'present_value_2025'):
             b = case[block]
             b['no_build_T_KRW'] = b['no_build_ukwon'] / 1e4
@@ -166,7 +130,6 @@ def main():
             b['avoided_B_USD'] = b['avoided_ukwon'] * 1e8 / KRW_PER_USD / 1e9
         out['cases'][demand] = case
 
-    # terminal-year context for the magnitude sentences
     cen = df[(df.demand_mode == 'central') & (df.forecast_year == END_YEAR)]
     nb_end = float(cen[cen.grid == 'current'][METRIC].iloc[0])
     out[f'context_{END_YEAR}_central'] = {
@@ -179,7 +142,6 @@ def main():
     dest = RESULTS / 'cumulative_welfare.json'
     dest.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding='utf-8')
 
-    # --- report ---
     print(f'interpolation: {out["interpolation"]}')
     print(f'2025 anchor: {anchor:,.1f} 億/yr   discount rate: {DISCOUNT_RATE:.1%} real, base {BASE_YEAR}')
     print()

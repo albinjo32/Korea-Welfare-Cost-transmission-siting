@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite both the paper and this archive."
+title: "Replication package: Transmission, Siting, and the Welfare Cost of AI-Era Electricity Demand in Korea"
+abstract: >-
+  A seventeen-province transport dispatch model of the Korean power system, anchored to the
+  committed generation fleet and demand path of the 11th Basic Plan for Long-term Electricity
+  Supply and Demand. Quantifies the welfare cost of the spatial mismatch between where electricity
+  is generated and where it is consumed, and prices two remedies against it: the announced HVDC
+  transmission build-out, and the siting of new data-centre and semiconductor-fab load.
+type: software
+license: MIT
+authors:
+  - family-names: Jo
+    given-names: Manseok
+    affiliation: "Korea Research Institute for Human Settlements; Energy Policy Research Group, University of Cambridge"
+    orcid: "https://orcid.org/0009-0008-1138-0084"
+  - family-names: Reiner
+    given-names: David
+    affiliation: "Energy Policy Research Group, Cambridge Judge Business School, University of Cambridge"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - electricity transmission
+  - spatial mismatch
+  - data centres
+  - locational marginal pricing
+  - PyPSA
+  - South Korea
+repository-code: "https://github.com/albinjo32/Korea-Welfare-Cost-transmission-siting"
+# doi: "10.5281/zenodo.XXXXXXX"   
+references:
+  - type: article
+    title: "Transmission, Siting, and the Welfare Cost of AI-Era Electricity Demand in Korea"
+    authors:
+      - family-names: Jo
+        given-names: Manseok
+      - family-names: Reiner
+        given-names: David
+    year: 2026
+    notes: "Working paper"
+  - type: article
+    title: "PyPSA-Korea: An Open-Source Energy System Model for Planning Korea's Sustainable Energy Transition"
+    authors:
+      - family-names: Kwak
+        given-names: Kyuil
+      - family-names: Son
+        given-names: Woojin
+      - family-names: Yang
+        given-names: YeHa
+      - family-names: Woo
+        given-names: JongRoul
+    journal: "Energy Reports"
+    year: 2025

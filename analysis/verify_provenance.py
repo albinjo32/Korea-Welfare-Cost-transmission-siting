@@ -1,23 +1,10 @@
 #!/usr/bin/env python3
 """
-verify_provenance.py — Machine-checked data provenance for Approach B.
-
-Re-extracts every headline model constant in approach_b_pypsa_counterfactual.py
-directly from its raw source file and compares. Emits a PASS/WARN/FAIL line per
-input and writes a machine-readable ledger to results/provenance_check.csv.
+verify_provenance.py — Machine-checked data provenance 
 
 Run:  python analysis/verify_provenance.py
 Exit code 0 if no FAIL, 1 otherwise. WARN (tolerance breach, not fatal) is logged.
 
-Covers:
-  1. Carrier installed-capacity totals  (raw/power_trading_2024*.csv, pcap field)
-  2. Monthly national demand 2024 & 2023 (raw/kepco_monthly/contract_type_YYYYMM.csv)
-  3. Provincial demand / generation shares (analysis/regional_analysis_2024.csv)
-  4. Hourly regional solar coverage       (raw/regional_solar_2024*.csv)
-  5. OSM generator inventory coverage      (PyPSA-KR-main/.../all_clean_generators.csv)
-     -> documents why OSM alone cannot source the provincial capacity splits.
-
-This script is READ-ONLY over the repo; it writes only results/provenance_check.csv.
 """
 import csv
 import calendar
@@ -33,10 +20,6 @@ def _p(*a):
     return os.path.join(ROOT, *a)
 
 
-# ---- Model constants under test (mirrored from approach_b_pypsa_counterfactual.py) ----
-# Annual-mean basis (2024 time-weighted mean pcap) — adopted 2026-07-02 for a consistent
-# capacity basis across carriers (was a mix of intra-year snapshots). Nuclear 31,650 is
-# corroborated by 2024 peak generation of 28,105 MW (a hard physical floor on installed MW).
 MODEL = {
     "solar_mw": 8933,       # TOTAL_SOLAR_MW
     "nuclear_mw": 31650,    # nuclear split total (pcap, constant all year)
@@ -51,7 +34,6 @@ MODEL_MONTHLY_2023 = {
     1: 60873, 2: 63532, 3: 59230, 4: 58715, 5: 57386, 6: 59701,
     7: 57069, 8: 59166, 9: 62857, 10: 56116, 11: 59592, 12: 62118,
 }
-# Monthly nuclear availability factor (model MONTHLY_NUCLEAR_AVAIL): multi-year 2022-2025 mean CF.
 MODEL_NUCLEAR_AVAIL = {
     1: 0.83, 2: 0.81, 3: 0.79, 4: 0.75, 5: 0.79, 6: 0.77,
     7: 0.80, 8: 0.80, 9: 0.79, 10: 0.77, 11: 0.79, 12: 0.83,
@@ -63,8 +45,6 @@ MODEL_DEMAND_SHARE = {  # L36-43, as fractions
     "울산": 0.058, "제주": 0.011,
 }
 
-# KPX fuel labels tracked individually (coal = bituminous + anthracite, summed AFTER
-# each is averaged over time — they are two separate hourly series, not one).
 FUEL_LABELS = {"태양광", "원자력", "유연탄", "무연탄", "LNG"}
 
 WARN_TOL = 0.01   # 1% -> exact-reproduction expectation
@@ -74,16 +54,11 @@ rows_out = []
 
 
 def record(name, source, model_val, raw_val, basis, note="", tol=None):
-    """tol overrides the default tolerance band. Use it where the claim is exactness: a check
-    that tolerates more error than the claim allows will pass while the claim is false."""
     if raw_val is None:
         status = "MISSING"
         pct = None
     else:
         if raw_val == 0:
-            # A zero expected value has no percentage scale. Treating it as a 0% difference made
-            # every check that expects zero pass regardless of the model value, which is how a
-            # vacuous check hides. Compare exactly instead.
             pct = 0.0 if model_val == 0 else float("inf")
             status = "PASS" if model_val == 0 else "FAIL"
         else:
@@ -104,7 +79,6 @@ def record(name, source, model_val, raw_val, basis, note="", tol=None):
     return status
 
 
-# ---------- 1. Carrier capacity totals (annual-mean pcap over 2024 hourly rows) ----------
 def check_capacity():
     print("\n1. Carrier installed-capacity totals  (basis: 2024 hourly-mean pcap)")
     tot = defaultdict(float)
@@ -140,7 +114,6 @@ def check_capacity():
            "annual-mean", "annual-mean basis; provincial split from GEM")
 
 
-# ---------- 2. Monthly national demand (recompute from contract_type) ----------
 def _monthly_avg_mw(year, month):
     f = _p("raw", "kepco_monthly", f"contract_type_{year}{month:02d}.csv")
     if not os.path.exists(f):
@@ -164,7 +137,6 @@ def check_demand(year, model_map):
                model_map[m], round(raw) if raw else None, "kWh/hours")
 
 
-# ---------- 3. Provincial demand shares ----------
 def check_shares():
     print("\n3. Provincial demand shares  (basis: regional_analysis_2024.csv dem_share)")
     f = _p("analysis", "regional_analysis_2024.csv")
@@ -181,10 +153,8 @@ def check_shares():
                    MODEL_DEMAND_SHARE[reg], round(raw, 3), "dem_share/100")
 
 
-# ---------- 3b. Monthly nuclear capacity factor (seasonal availability) ----------
 def check_nuclear_cf():
     print("\n3b. Monthly nuclear availability (multi-year 2022-2025 mean CF; mean mgo / mean pcap)")
-    # per-year monthly CF, then average across years — matches MONTHLY_NUCLEAR_AVAIL construction.
     ygen = defaultdict(lambda: defaultdict(float)); ycap = defaultdict(lambda: defaultdict(float))
     for f in sorted(glob.glob(_p("raw", "power_trading_20*.csv"))):
         d = os.path.basename(f).split("_")[2]
@@ -208,7 +178,6 @@ def check_nuclear_cf():
                "4yr mean CF")
 
 
-# ---------- 4. Solar profile coverage ----------
 def check_solar_coverage():
     print("\n4. Hourly regional solar coverage")
     for year in (2023, 2024):
@@ -216,7 +185,6 @@ def check_solar_coverage():
         months = set()
         for f in files:
             base = os.path.basename(f)
-            # regional_solar_YYYYMMDD_YYYYMMDD.csv
             try:
                 months.add(base.split("_")[2][4:6])
             except IndexError:
@@ -229,7 +197,6 @@ def check_solar_coverage():
                          "pct_diff": None, "status": status, "note": ""})
 
 
-# ---------- 5. OSM inventory coverage (justify why it can't source splits) ----------
 def check_osm():
     print("\n5. OSM generator inventory vs KPX totals  (why OSM cannot source provincial splits)")
     f = _p("PyPSA-KR-main", "PyPSA-KR-main", "data", "osm", "clean", "all_clean_generators.csv")
@@ -257,32 +224,13 @@ def check_osm():
                          "pct_diff": round((cov-1)*100, 1), "status": status, "note": note})
 
 
-# ---------- 7. Plan figures: model constants against the transcription ----------
 def check_plan():
-    """The 11th Basic Plan enters the model through data/bple_11th_official.csv, which carries a
-    page reference for every entry.
-
-    What each check here can and cannot catch is worth being plain about. The capacity and demand
-    rows compare the model against that file, and the model now reads that file, so they cannot
-    catch an error in the file itself: they catch a constant that has been re-hardcoded and left to
-    drift. The horizon rows assert that nothing was invented past 2038. The low_equals_plan rows
-    are the strong ones,
-    because the two sides are computed independently: the left runs the whole demand pipeline,
-    netting the plan's own sector lines out and the model's paths back in and applying the
-    demand-management wedge, while the right is a plain read of the published figure. Breaking any
-    step of that arithmetic makes them fail.
-
-    The checks that test the model against something genuinely external are the earlier sections,
-    which read the raw KPX files."""
     print("\n7. Plan figures vs data/bple_11th_official.csv")
     sys.path.insert(0, _p("analysis"))
     import approach_b_pypsa_counterfactual as ab
     import demand_forecast as df
     src = "data/bple_11th_official.csv"
 
-    # Capacity anchors, GW in the file, MW in the model. Every forecast year the model solves is a
-    # year the plan publishes on the committed basis, so all three are checked with no exceptions
-    # and no derivation rules. There is nothing left to interpolate or extend.
     for carrier, var in (("nuclear", "Nuclear capacity"), ("coal", "Coal capacity"),
                          ("lng", "LNG capacity"), ("solar", "Solar capacity"),
                          ("wind", "Wind capacity")):
@@ -290,26 +238,17 @@ def check_plan():
             record(f"cap_{carrier}_{year}", src, ab.CAPACITY_PATH_MW[carrier][year],
                    ab._plan_gw(var, year), "plan committed nameplate MW", tol=1e-9)
 
-    # The model must carry no capacity node beyond the plan horizon. Stated as the latest year
-    # present rather than as a count, so the expected value is non-zero and the check has scale.
     horizon = max(ab.PLAN_YEARS)
     for carrier in ab.CAPACITY_PATH_MW:
         record(f"cap_{carrier}_latest_year", "horizon rule", max(ab.CAPACITY_PATH_MW[carrier]),
                horizon, f"no capacity node past {horizon}", tol=1e-9)
 
-    # The paper's claim that the low scenario is the plan as published. This is the strong check:
-    # the two sides are computed independently. The left runs the whole demand pipeline, netting
-    # the plan's own sector lines out and the model's paths back in and applying the
-    # demand-management wedge, while the right is a plain read of the published figure. Breaking
-    # any step of that arithmetic makes it fail. It is now testable at all three solved years,
-    # because the plan publishes its demand path year by year rather than only at endpoints.
     plan_target = df._plan_table("Target electricity demand", "TWh")
     for year in ab.PLAN_YEARS:
         low = df.total_forecast(year, "low")["twh_per_yr"]
         record(f"low_equals_plan_{year}", src, round(low, 1), plan_target[year],
                "low scenario reproduces 목표수요", tol=1e-9)
 
-    # Demand series, every published year.
     for label, table, var in (("target", df.BPLE_TARGET_TWH, "Target electricity demand"),
                               ("base", df.BPLE_BASE_TWH, "Base electricity demand"),
                               ("dc", df.BPLE_DC_TWH, "Data center demand"),
@@ -317,7 +256,6 @@ def check_plan():
         plan = df._plan_table(var, "TWh")
         for year, value in sorted(plan.items()):
             record(f"demand_{label}_{year}", src, table[year], value, "plan TWh", tol=1e-9)
-        # and nothing invented past the horizon
         record(f"demand_{label}_latest_year", "horizon rule", max(table), max(ab.PLAN_YEARS),
                f"no {label} demand row past {max(ab.PLAN_YEARS)}", tol=1e-9)
 

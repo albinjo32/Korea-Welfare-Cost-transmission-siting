@@ -28,9 +28,7 @@ terminal year alone set `EPRG_FORECAST_YEARS=2038` and pick up a `_y2038` suffix
 
 | File | Backs | Command |
 |---|---|---|
-| `loss_table7_levels.json` | Table 7, rows 2025/2030/2038 | `python analysis/loss_table7_levels.py` |
-| `loss_table7_2035.json` | Table 7, the 2035 rows | `python analysis/loss_table7_2035.py` |
-| `loss_table7_value_of_grid.json` | Table 7, value-of-build-out column at 2038 | `python analysis/loss_table7_value_of_grid.py` |
+| `loss_table7.json` | **Table 7** — every row, at both loss levels | `python analysis/loss_table7.py` |
 
 ## Table 8 and the VoLL band
 
