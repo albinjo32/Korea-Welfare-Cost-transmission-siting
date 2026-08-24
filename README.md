@@ -123,5 +123,7 @@ and the underlying network model:
 > Kwak, Kyuil, Woojin Son, YeHa Yang, and JongRoul Woo. 2025. “PyPSA-Korea: An Open-Source Energy
 > System Model for Planning Korea's Sustainable Energy Transition.” *Energy Reports*.
 
+This replication package is archived at <https://doi.org/10.5281/zenodo.22074785>.
+
 Model built with [PyPSA](https://pypsa.org). We thank KPX EPSIS and the KEPCO Big Data Centre for
 the open-data APIs provided through data.go.kr.
