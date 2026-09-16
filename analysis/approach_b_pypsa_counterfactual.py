@@ -76,7 +76,7 @@ TRANSMISSION_LINKS = [
     ('강원도', '경기도', 11200, 85),
     ('강원도', '경상북도', 9800, 50),
     ('경상북도', '울산시', 7000, 24),
-    ('경기도', '서울시', 11320, 11),   # 7,000 bulk 345kV + 4,320 metro 154kV feed (see derive_transmission METRO_LOAD_POCKETS)
+    ('경기도', '서울시', 11320, 11),   # 7,000 bulk 345kV + 4,320 metro 154kV feed (derive_transmission.py, LOAD_SINK_NODES)
     ('경상남도', '경상북도', 7000, 47),
     ('경상남도', '부산시', 6300, 20),
     ('부산시', '울산시', 5600, 42),

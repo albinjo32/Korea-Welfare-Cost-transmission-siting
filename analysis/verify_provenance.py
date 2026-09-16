@@ -201,7 +201,9 @@ def check_osm():
     print("\n5. OSM generator inventory vs KPX totals  (why OSM cannot source provincial splits)")
     f = _p("PyPSA-KR-main", "PyPSA-KR-main", "data", "osm", "clean", "all_clean_generators.csv")
     if not os.path.exists(f):
-        print("  OSM file missing")
+        print("  SKIPPED: needs the PyPSA-KR tree, which this package does not redistribute.")
+        print("           See the README section on the base network. No reported number")
+        print("           depends on this check.")
         return
     mw = defaultdict(float)
     with open(f, encoding="utf-8-sig") as fh:

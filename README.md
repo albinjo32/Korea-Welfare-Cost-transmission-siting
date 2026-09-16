@@ -17,6 +17,48 @@ enforced, once with them removed — and takes the difference as the welfare cos
 mismatch. Comparing a no-build grid against the announced HVDC build-out gives the value of
 transmission; comparing siting scenarios gives the value of location.
 
+## Relationship to PyPSA-KR
+
+This model is not a fork of PyPSA-KR and does not run on top of it. It is built directly on
+[PyPSA](https://pypsa.org), the open-source library, and constructs its own 17-node provincial
+network from constants defined in `analysis/approach_b_pypsa_counterfactual.py`. No file from
+PyPSA-KR is redistributed here, and none is needed to reproduce any number in the paper.
+
+What the model does take from PyPSA-KR (Kwak et al., 2025) is one set of derived figures: the
+capacities of the 27 inter-provincial corridors in the `TRANSMISSION_LINKS` literal. These were
+obtained by aggregating the 803 lines of the PyPSA-KR base network up to the provincial level,
+assigning each line endpoint to a province by point-in-polygon against GADM boundaries, converting
+OSM cable counts to three-phase circuits, and multiplying by standard Korean per-circuit thermal
+ratings. Provincial demand, generation, and solar shares come from KPX and KEPCO, not from
+PyPSA-KR.
+
+`analysis/derive_transmission.py` is that aggregation. It is a provenance script rather than part
+of the runtime path, so nothing in `## Running` above depends on it, but running it lets a reader
+check the corridor constants against their source instead of taking them on trust. It needs two
+third-party inputs that this package does not redistribute:
+
+| Input | Source | Licence |
+|---|---|---|
+| `all_lines_build_network.csv` | [PyPSA-KR](https://github.com/RogerKwak/PyPSA-KR), `data/base_network/` | MIT |
+| `gadm41_KOR.gpkg` | [GADM 4.1](https://gadm.org/download_country.html), Korea, level 1 | Free for academic use |
+
+Point the script at them and it prints a paste-ready literal to compare against the one in the
+model:
+
+```bash
+EPRG_BASENET=/path/to/PyPSA-KR/data/base_network/all_lines_build_network.csv \
+EPRG_GADM=/path/to/gadm41_KOR.gpkg \
+python analysis/derive_transmission.py
+```
+
+Without those two files the script exits with a message saying where to get them. The output it
+should produce is shipped at `results/reference/transmission_corridors_derived.csv`, so the
+constants can be checked against a reference copy even by a reader who downloads nothing.
+
+PyPSA-KR is MIT licensed, which permits reuse, modification, and redistribution with the copyright
+notice retained. We cite it below because it is the source of a model input, not because the
+licence compels it.
+
 ## Setup
 
 The environment is pinned. With conda:
@@ -61,6 +103,11 @@ upstream gap in the April 2024 solar series. The MISSING checks need the KEPCO s
 does not redistribute, see [`DATA_LICENSE.md`](DATA_LICENSE.md); no number in Tables 5 to 8 depends
 on them.
 
+Check 5 of the verifier compares the OSM generator inventory against KPX totals, and reads the same
+PyPSA-KR tree that `derive_transmission.py` does. On a clean checkout it reports the file as absent
+and is skipped. It is a diagnostic showing why the provincial generation split is taken from KPX
+rather than from OSM, and no reported number depends on it.
+
 Output lands in `results/`. `--fresh` ignores any on-disk cache and re-solves everything.
 
 Run the realized mode first. The forecast reads its 2025 anchor from
@@ -93,7 +140,8 @@ Available knobs, with their defaults:
 
 ```
 analysis/    the dispatch model, the demand model, the three Table 7 scripts, the
-             cumulative-cost and sensitivity-table builders, and the provenance verifier
+             cumulative-cost and sensitivity-table builders, the provenance verifier,
+             and derive_transmission.py, which sources the corridor constants
 data/        the demand baseline, the two project inventories, and the 11th Plan figures
 raw/         KPX snapshot. regional_solar_* is read when producing results,
              power_trading_* only by verify_provenance.py
@@ -108,7 +156,7 @@ results/reference/   published outputs to compare against
 | Power trading results, 2022-2025 | Korea Power Exchange (KPX), via data.go.kr, dataset 15099766 | Same terms. Read only by `verify_provenance.py`. |
 | Demand and supply trajectories | 11th Basic Plan for Long-term Electricity Supply and Demand (MOTIE, 2025) | Official public document |
 | Provincial demand shares | KEPCO Big Data Centre, via data.go.kr | Transcribed into model constants |
-| Base network topology | PyPSA-KR (Kwak et al., 2025) | Third-party; not redistributed here |
+| Base network topology | PyPSA-KR (Kwak et al., 2025) | Third-party, not redistributed here. Aggregated to 27 provincial corridors by `derive_transmission.py`, see [Relationship to PyPSA-KR](#relationship-to-pypsa-kr) |
 | Data-centre and fab inventories | Trade press and company disclosures | `data/forecast/dc_projects.yaml`, `semi_fab_projects.yaml`; used for spatial allocation only |
 
 ## Citation

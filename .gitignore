@@ -21,3 +21,4 @@ __pycache__/
 *:Zone.Identifier
 results/cumulative_welfare.json
 results/sensitivity_table.csv
+results/transmission_corridors_derived.csv

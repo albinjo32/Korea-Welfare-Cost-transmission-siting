@@ -91,6 +91,19 @@ Both are assembled from the files above and re-solve nothing.
 `sensitivity_table.py` reports any missing input as pending rather than dropping the row, so a
 partial run cannot be mistaken for a complete table.
 
+## Provenance, not a result
+
+| File | Backs | Command |
+|---|---|---|
+| `transmission_corridors_derived.csv` | the `TRANSMISSION_LINKS` literal in `approach_b_pypsa_counterfactual.py` | `python analysis/derive_transmission.py` |
+
+This one is different from everything above. It is not an output of the model, it is an input to
+it: the 27 inter-provincial corridors aggregated from the PyPSA-KR base network. The dispatch model
+does not read this file. It reads the `TRANSMISSION_LINKS` literal, which this file is the source
+of. Regenerating it needs two third-party inputs that this package does not redistribute, so the
+copy here lets a reader check the constants without downloading anything. See the README section
+on the base network.
+
 ## A note on the no-build rows
 
 The no-build (`grid == current`) rows are identical across every delivery scenario, because how
