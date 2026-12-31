@@ -35,7 +35,8 @@ DC_ENVELOPE_MW = {
 DC_LOAD_FACTOR = 0.45  # avg-load ÷ receiving-capacity — used only for dc_projects.yaml capacity→load.
 
 DC_MAGNITUDE_BASIS = os.environ.get('EPRG_DC_BASIS', 'variant_a')
-# Average load / contracted capacity. 0.50 from (avg/peak 0.80, EPRI) x (peak/contracted 0.65).
+# Average load / contracted capacity. 0.50 is the capacity utilisation rate that Shehabi et al. (2024)
+# use for the same conversion; 0.30 (Korean record) and 0.80 are tested as bounds.
 DC_LOAD_FACTOR_KR = float(os.environ.get('EPRG_DC_LF', '0.50'))
 
 PLAN_CSV = ROOT / 'data' / 'bple_11th_official.csv'

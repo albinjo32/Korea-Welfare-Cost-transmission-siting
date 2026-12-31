@@ -24,18 +24,19 @@ _Y = f'_y{TERMINAL_YEAR}'
 
 CASES = [
     ('Reference, plan path',             '',                    'none'),
-    ('Solar basis, constant ratio',      '_ratio',               'supply'),
+    ('Solar basis, constant ratio',      '_ratio' + _Y,          'supply'),
     ('Coal fully phased out',            '_coal0' + _Y,          'supply'),
     ('Demand management under-delivers', '_nodsm' + _Y,          'demand, all sectors'),
     ('No electrification',               '_elec0' + _Y,          'demand, non-AI'),
     ('Double electrification',           '_elec200' + _Y,        'demand, non-AI'),
     ('Backbone -5%',                     '_bb95' + _Y,           'demand, non-AI'),
     ('Backbone +5%',                     '_bb105' + _Y,          'demand, non-AI'),
-    ('Data-centre load factor 0.30',     '_lf30',                'demand, AI'),
+    ('Data-centre load factor 0.30',     '_lf30' + _Y,           'demand, AI'),
     ('Data-centre load factor 0.80',     '_lf80' + _Y,           'demand, AI'),
+    ('Common daily profile, all sectors', '_common' + _Y,        'demand, daily profile'),
     ('Network losses 0.5% per 100 km',   '_loss0p005' + _Y,      'network'),
-    ('HVDC delivered at 75%',            '_del75',               'grid'),
-    ('HVDC delivered at 50%',            '_del50',               'grid'),
+    ('HVDC delivered at 75%',            '_del75' + _Y,          'grid'),
+    ('HVDC delivered at 50%',            '_del50' + _Y,          'grid'),
     ('HVDC accelerated to 2030',         '_by2030',              'grid'),
 ]
 

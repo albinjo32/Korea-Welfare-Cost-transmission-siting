@@ -154,6 +154,10 @@ VOLL_CENTRAL = 4283.0   # won/kWh — reliability-standard-implied system VoLL (
 SMP_AVG = 128.88    # won/kWh — KPX 2024 mainland SMP weighted average
 
 LINK_LOSS_PER_100KM = float(os.environ.get('EPRG_LINK_LOSS', '0.0'))
+# Daily demand profile in forecast years. Default: data centres and fabs draw a flat load and the
+# stylised daily profile applies to the backbone only. With EPRG_COMMON_PROFILE=1 every sector
+# follows the profile (the behaviour of versions up to 1.0.1).
+COMMON_PROFILE = os.environ.get('EPRG_COMMON_PROFILE', '') == '1'
 
 # [FACT-KPX] Monthly nuclear availability: 2022-2025 mean of mean mgo / mean pcap, power_trading.
 MONTHLY_NUCLEAR_AVAIL = {
@@ -369,10 +373,20 @@ def build_demand_profiles_from_forecast(snapshots, year, scenario, month,
     diurnal = np.clip(diurnal, 0.6, 1.15)
     diurnal = diurnal / diurnal.mean()
 
+    backbone_month = None
+    if not COMMON_PROFILE:
+        fc = generate_forecast(year, scenario)
+        fc = fc[(fc['month'] == month) & (fc['sector'] == 'BPLE_base')]
+        backbone_month = fc.set_index('province')['demand_mw']
+
     demand = pd.DataFrame(index=snapshots)
     for p in PROVINCES:
         base_mw = forecast_month.get(p, 0.0)
-        demand[p] = base_mw * diurnal
+        if backbone_month is None:
+            demand[p] = base_mw * diurnal
+        else:
+            shaped = min(backbone_month.get(p, 0.0), base_mw)   # backbone follows the daily profile
+            demand[p] = shaped * diurnal + (base_mw - shaped)    # data centres and fabs stay flat
     if dc_boost_mw > 0 and dc_allocation is not None:
         _total_share = sum(dc_allocation.values()) or 1.0
         for p, share in dc_allocation.items():
@@ -1071,6 +1085,8 @@ def scenario_tag():
         parts.append(f'bb{int(round(float(bbs) * 100))}')
     if LINK_LOSS_PER_100KM:
         parts.append(f'loss{LINK_LOSS_PER_100KM:g}'.replace('.', 'p'))
+    if COMMON_PROFILE:
+        parts.append('common')
     yrs = os.environ.get('EPRG_FORECAST_YEARS')
     if yrs and yrs != '2030,2035,2038':
         parts.append('y' + yrs.replace(',', '-'))

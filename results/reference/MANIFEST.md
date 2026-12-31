@@ -34,12 +34,14 @@ terminal year alone set `EPRG_FORECAST_YEARS=2038` and pick up a `_y2038` suffix
 
 | File | Backs | Command |
 |---|---|---|
-| `voll_sensitivity_forecast_2030_2038.csv` | **Table 8** — VoLL band at 2038 high demand | written automatically by the forecast run |
+| `voll_sensitivity_forecast_2030_2038.csv` | VoLL band on the plan path (nothing is shed, so the band is flat) | written automatically by the forecast run |
+| `voll_sensitivity_forecast_2030_2038_coal0_y2038.csv` | **Table 8** — VoLL band, coal phase-out, 2038 high demand | written by the `EPRG_COAL_PHASEOUT=1` run below |
+| `voll_sensitivity_forecast_2030_2038_nodsm_y2038.csv` | **Table 8** — VoLL band, demand management not delivered, 2038 high demand | written by the `EPRG_NO_DSM=1` run below |
 | `voll_sensitivity_realized_2025.csv` | VoLL band, realized year | written automatically by the realized run |
 | `voll_sensitivity_siting.csv` | VoLL band, siting runs | written automatically by the siting run |
 
-The welfare cost is VoLL-independent wherever nothing is shed, which is every central-demand case.
-The band therefore matters only under high demand and in the stress cases.
+The welfare cost is VoLL-independent wherever nothing is shed, which is every case on the plan path.
+The band therefore matters only in the stress cases.
 
 ## Section 6 and Appendix D sensitivities
 
@@ -48,15 +50,16 @@ compare against the file named here.
 
 | Reference file | Scenario | Command prefix |
 |---|---|---|
-| `..._lf30_annual.csv` | DC load factor 0.30 (low) | `EPRG_DC_LF=0.3` |
-| `..._del75_annual.csv` | 75 % of the build-out delivered | `EPRG_DELIVERY=0.75` |
-| `..._del50_annual.csv` | 50 % of the build-out delivered | `EPRG_DELIVERY=0.5` |
+| `..._lf30_y2038_annual.csv` | DC load factor 0.30 (low) | `EPRG_DC_LF=0.3 EPRG_FORECAST_YEARS=2038` |
+| `..._del75_y2038_annual.csv` | 75 % of the build-out delivered | `EPRG_DELIVERY=0.75 EPRG_FORECAST_YEARS=2038` |
+| `..._del50_y2038_annual.csv` | 50 % of the build-out delivered | `EPRG_DELIVERY=0.5 EPRG_FORECAST_YEARS=2038` |
 | `..._by2030_annual.csv` | accelerated build, all corridors by 2030 | `EPRG_GRID_SCHEME=by2030` |
-| `..._ratio_annual.csv` | solar on the constant-ratio basis | `EPRG_SOLAR_BASIS=constant_ratio` |
+| `..._ratio_y2038_annual.csv` | solar on the constant-ratio basis | `EPRG_SOLAR_BASIS=constant_ratio EPRG_FORECAST_YEARS=2038` |
 | `..._lf80_y2038_annual.csv` | DC load factor 0.80 (high) | `EPRG_DC_LF=0.8 EPRG_FORECAST_YEARS=2038` |
 | `..._coal0_y2038_annual.csv` | full coal phase-out | `EPRG_COAL_PHASEOUT=1 EPRG_FORECAST_YEARS=2038` |
 | `..._nodsm_y2038_annual.csv` | plan's demand-side management does not deliver | `EPRG_NO_DSM=1 EPRG_FORECAST_YEARS=2038` |
 | `..._loss0p005_y2038_annual.csv` | corridor losses of 0.5 % per 100 km, in both flow directions | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2038` |
+| `..._common_y2038_annual.csv` | stylised daily profile applied to every sector | `EPRG_COMMON_PROFILE=1 EPRG_FORECAST_YEARS=2038` |
 | `..._elec0_y2038_annual.csv` | no electrification | `EPRG_ELEC_SCALE=0.0 EPRG_FORECAST_YEARS=2038` |
 | `..._elec200_y2038_annual.csv` | double electrification | `EPRG_ELEC_SCALE=2.0 EPRG_FORECAST_YEARS=2038` |
 | `..._bb95_y2038_annual.csv` | non-AI backbone −5 % | `EPRG_BACKBONE_SCALE=0.95 EPRG_FORECAST_YEARS=2038` |
@@ -108,5 +111,5 @@ on the base network.
 
 The no-build (`grid == current`) rows are identical across every delivery scenario, because how
 much of the build-out is delivered cannot change a world in which none of it is built. That
-identity is a useful self-check: if `..._del75_annual.csv` and `..._del50_annual.csv` disagree on
+identity is a useful self-check: if `..._del75_y2038_annual.csv` and `..._del50_y2038_annual.csv` disagree on
 any `current` row, something has gone wrong.

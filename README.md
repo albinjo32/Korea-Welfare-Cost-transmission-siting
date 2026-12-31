@@ -79,7 +79,7 @@ From the repository root:
 # 2025 realized basis — the calibration anchor (12 months x 2 grid states)
 python analysis/approach_b_pypsa_counterfactual.py --mode realized_2025 --fresh
 
-# Forecast matrix — Tables 5 and 8 (2030/2035/2038 x 3 demand x 2 grid x 12 months)
+# Forecast matrix — Table 5 (2030/2035/2038 x 3 demand x 2 grid x 12 months)
 python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --fresh
 
 # Siting scenarios — Table 6
@@ -134,7 +134,23 @@ Available knobs, with their defaults:
 | `EPRG_NO_DSM` | unset | Set to `1` to assume the plan's demand-side management does not deliver | `demand_forecast.py` |
 | `EPRG_DC_BASIS` | `variant_a` | Data-centre magnitude definition | `demand_forecast.py` |
 | `EPRG_LINK_LOSS` | `0.0` | Per-corridor ohmic loss per 100 km, applied in both flow directions; Table 7 uses `0.005` | `approach_b...py` |
+| `EPRG_COMMON_PROFILE` | unset | Set to `1` to apply the stylised daily profile to every sector, including data centres and fabs (the behaviour up to 1.0.1) | `approach_b...py` |
 | `EPRG_FRESH` | unset | Set to `1` for the same effect as `--fresh` | `approach_b...py` |
+
+## Changes in version 1.1.0
+
+Data centres and fabs now draw a flat load within each month, and the stylised daily profile (a
+sine curve peaking at 10:00 at 1.33 times the monthly mean) applies to the remaining demand only.
+Up to 1.0.1 the profile applied to every sector. Every forecast output is regenerated; the 2025
+realised run has no sector split and is unchanged. The headline 2038 central welfare cost is now
+5,472.2 B KRW (4,933.5 before), and no load is shed in any scenario on the plan path.
+
+`EPRG_COMMON_PROFILE=1` restores the common profile as a sensitivity
+(`scenario_matrix_forecast_2030_2038_common_y2038_annual.csv`, and a row in
+`sensitivity_table.csv`). Four sensitivities that were three-year sweeps are now solved for 2038
+only, like the others, and carry the `_y2038` suffix: `ratio`, `lf30`, `del75` and `del50`. Table 8
+now reports the VoLL band for two stress cases under high demand; their files are
+`voll_sensitivity_forecast_2030_2038_coal0_y2038.csv` and `..._nodsm_y2038.csv`.
 
 ## Changes in version 1.0.1
 
