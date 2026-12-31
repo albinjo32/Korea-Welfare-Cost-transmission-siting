@@ -8,6 +8,7 @@ abstract: >-
   is generated and where it is consumed, and prices two remedies against it: the announced HVDC
   transmission build-out, and the siting of new data-centre and semiconductor-fab load.
 type: software
+version: "1.0.1"
 license: MIT
 authors:
   - family-names: Jo

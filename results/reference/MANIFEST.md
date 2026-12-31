@@ -28,7 +28,7 @@ terminal year alone set `EPRG_FORECAST_YEARS=2038` and pick up a `_y2038` suffix
 
 | File | Backs | Command |
 |---|---|---|
-| `loss_table7.json` | **Table 7** — every row, at both loss levels | `python analysis/loss_table7.py` |
+| `loss_table7.json` | **Table 7** — every row, at both loss levels, including the value of siting; `summary_2038_central` holds the two figures quoted in Section 6 | `python analysis/loss_table7.py` |
 
 ## Table 8 and the VoLL band
 
@@ -56,7 +56,7 @@ compare against the file named here.
 | `..._lf80_y2038_annual.csv` | DC load factor 0.80 (high) | `EPRG_DC_LF=0.8 EPRG_FORECAST_YEARS=2038` |
 | `..._coal0_y2038_annual.csv` | full coal phase-out | `EPRG_COAL_PHASEOUT=1 EPRG_FORECAST_YEARS=2038` |
 | `..._nodsm_y2038_annual.csv` | plan's demand-side management does not deliver | `EPRG_NO_DSM=1 EPRG_FORECAST_YEARS=2038` |
-| `..._loss0p005_y2038_annual.csv` | corridor losses of 0.5 % per 100 km | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2038` |
+| `..._loss0p005_y2038_annual.csv` | corridor losses of 0.5 % per 100 km, in both flow directions | `EPRG_LINK_LOSS=0.005 EPRG_FORECAST_YEARS=2038` |
 | `..._elec0_y2038_annual.csv` | no electrification | `EPRG_ELEC_SCALE=0.0 EPRG_FORECAST_YEARS=2038` |
 | `..._elec200_y2038_annual.csv` | double electrification | `EPRG_ELEC_SCALE=2.0 EPRG_FORECAST_YEARS=2038` |
 | `..._bb95_y2038_annual.csv` | non-AI backbone −5 % | `EPRG_BACKBONE_SCALE=0.95 EPRG_FORECAST_YEARS=2038` |

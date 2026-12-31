@@ -85,7 +85,7 @@ python analysis/approach_b_pypsa_counterfactual.py --mode forecast_2030_2038 --f
 # Siting scenarios — Table 6
 python analysis/approach_b_pypsa_counterfactual.py --mode siting --fresh
 
-# Loss sensitivity — Table 7
+# Loss sensitivity — Table 7 (build-out, siting and spread, without and with losses)
 python analysis/loss_table7.py
 
 # Cumulative and discounted cost, 2025-2038. Reads the annual rollup, no re-solve.
@@ -133,8 +133,23 @@ Available knobs, with their defaults:
 | `EPRG_COAL_PHASEOUT` | unset | Set to `1` for the full coal phase-out sensitivity | `approach_b...py` |
 | `EPRG_NO_DSM` | unset | Set to `1` to assume the plan's demand-side management does not deliver | `demand_forecast.py` |
 | `EPRG_DC_BASIS` | `variant_a` | Data-centre magnitude definition | `demand_forecast.py` |
-| `EPRG_LINK_LOSS` | `0.0` | Per-corridor ohmic loss per 100 km; Table 7 uses `0.005` | `approach_b...py` |
+| `EPRG_LINK_LOSS` | `0.0` | Per-corridor ohmic loss per 100 km, applied in both flow directions; Table 7 uses `0.005` | `approach_b...py` |
 | `EPRG_FRESH` | unset | Set to `1` for the same effect as `--fresh` | `approach_b...py` |
+
+## Changes in version 1.0.1
+
+Corridor losses now apply in both flow directions. In 1.0.0 each corridor was a single
+bidirectional PyPSA link with `efficiency < 1`, which loses energy in one direction and creates it
+in the other, so the runs with losses were too cheap and the frictionless solve with losses was
+cheaper than the lossless one. With losses switched on, each corridor is now two one-way links
+(`_add_corridor` in `analysis/approach_b_pypsa_counterfactual.py`). Lossless runs, and therefore
+Tables 5, 6 and 8 and every sensitivity other than losses, are unchanged.
+
+Three reference outputs changed: `loss_table7.json`,
+`scenario_matrix_forecast_2030_2038_loss0p005_y2038_annual.csv` and `sensitivity_table.csv`.
+`analysis/loss_table7.py` now also solves the 2038 central case under renewable-following siting,
+so that Table 7 reports the value of siting with losses, and it stores the constrained and
+frictionless costs behind each figure.
 
 ## What is in this repository
 

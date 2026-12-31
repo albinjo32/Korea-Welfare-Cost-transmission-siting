@@ -9,7 +9,7 @@ Backbone -5%,"demand, non-AI",5493.4,11.3,122.2,0.0,92.8,scenario_matrix_forecas
 Backbone +5%,"demand, non-AI",4417.2,-10.5,113.4,0.0,94.2,scenario_matrix_forecast_2030_2038_bb105_y2038_annual.csv
 Data-centre load factor 0.30,"demand, AI",4637.4,-6.0,115.6,0.0,93.9,scenario_matrix_forecast_2030_2038_lf30_annual.csv
 Data-centre load factor 0.80,"demand, AI",5409.1,9.6,137.6,4.8,93.0,scenario_matrix_forecast_2030_2038_lf80_y2038_annual.csv
-Network losses 0.5% per 100 km,metric convention,9937.1,101.4,120.3,0.0,,scenario_matrix_forecast_2030_2038_loss0p005_y2038_annual.csv
+Network losses 0.5% per 100 km,network,4946.2,0.3,120.1,0.0,92.1,scenario_matrix_forecast_2030_2038_loss0p005_y2038_annual.csv
 HVDC delivered at 75%,grid,4933.5,0.0,119.7,0.0,86.7,scenario_matrix_forecast_2030_2038_del75_annual.csv
 HVDC delivered at 50%,grid,4933.5,0.0,119.7,0.0,71.7,scenario_matrix_forecast_2030_2038_del50_annual.csv
 HVDC accelerated to 2030,grid,4933.5,0.0,119.7,0.0,93.4,scenario_matrix_forecast_2030_2038_by2030_annual.csv

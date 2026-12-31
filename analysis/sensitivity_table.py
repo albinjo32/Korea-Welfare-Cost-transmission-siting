@@ -33,13 +33,11 @@ CASES = [
     ('Backbone +5%',                     '_bb105' + _Y,          'demand, non-AI'),
     ('Data-centre load factor 0.30',     '_lf30',                'demand, AI'),
     ('Data-centre load factor 0.80',     '_lf80' + _Y,           'demand, AI'),
-    ('Network losses 0.5% per 100 km',   '_loss0p005' + _Y,      'metric convention'),
+    ('Network losses 0.5% per 100 km',   '_loss0p005' + _Y,      'network'),
     ('HVDC delivered at 75%',            '_del75',               'grid'),
     ('HVDC delivered at 50%',            '_del50',               'grid'),
     ('HVDC accelerated to 2030',         '_by2030',              'grid'),
 ]
-
-LOSS_TAG = '_loss0p005' + _Y
 
 
 def _find(tag):
@@ -84,10 +82,7 @@ def main():
             continue
         rb = _pick(p, grid='fast')
         v = float(r[METRIC]) / 10.0
-        if tag == LOSS_TAG:
-            relief = float('nan')      # see the note on the losses case above
-        else:
-            relief = (1 - float(rb[METRIC]) / float(r[METRIC])) * 100 if rb is not None else float('nan')
+        relief = (1 - float(rb[METRIC]) / float(r[METRIC])) * 100 if rb is not None else float('nan')
         rows.append({
             'sensitivity': label,
             'varies': kind,

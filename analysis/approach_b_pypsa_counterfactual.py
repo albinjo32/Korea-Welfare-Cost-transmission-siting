@@ -385,6 +385,25 @@ def build_demand_profiles_from_forecast(snapshots, year, scenario, month,
     return demand
 
 
+def _add_corridor(n, name, bus0, bus1, p_nom, length_km):
+    """Add one inter-provincial corridor.
+
+    Lossless (the default): a single bidirectional link. With losses: two one-way links, each
+    carrying the loss. A single bidirectional PyPSA link with efficiency < 1 loses energy when
+    power flows bus0 -> bus1 but creates it when power flows bus1 -> bus0 (bus0 receives x while
+    bus1 gives up only efficiency * x), which makes a lossy network cheaper than a lossless one.
+    """
+    if not LINK_LOSS_PER_100KM:
+        n.add("Link", name, bus0=bus0, bus1=bus1, p_nom=p_nom, p_min_pu=-1,
+              marginal_cost=0.0, efficiency=1.0, length=length_km)
+        return
+    eff = 1.0 - (length_km / 100 * LINK_LOSS_PER_100KM)
+    n.add("Link", name, bus0=bus0, bus1=bus1, p_nom=p_nom, p_min_pu=0.0,
+          marginal_cost=0.0, efficiency=eff, length=length_km)
+    n.add("Link", f"{name}_REV", bus0=bus1, bus1=bus0, p_nom=p_nom, p_min_pu=0.0,
+          marginal_cost=0.0, efficiency=eff, length=length_km)
+
+
 def build_network(solar_profiles, demand_profiles, transmission_scale=1.0, grid_mode='current',
                   voll=VOLL_CENTRAL, nuclear_avail=1.0, coal_avail=COAL_AVAILABILITY, year=2024,
                   grid_scheme=None, grid_delivery=None):
@@ -477,19 +496,15 @@ def build_network(solar_profiles, demand_profiles, transmission_scale=1.0, grid_
     # Transmission [SOURCED-BASENET + FACT-WEB]
     for from_p, to_p, cap_mw, length_km in TRANSMISSION_LINKS:
         upgrade = upgrades.get((from_p, to_p), 0) or upgrades.get((to_p, from_p), 0)
-        eff = 1.0 - (length_km / 100 * LINK_LOSS_PER_100KM)
-        n.add("Link", f"{from_p}-{to_p}", bus0=from_p, bus1=to_p,
-              p_nom=(cap_mw + upgrade) * transmission_scale, p_min_pu=-1,
-              marginal_cost=0.0, efficiency=eff, length=length_km)
+        _add_corridor(n, f"{from_p}-{to_p}", from_p, to_p,
+                      (cap_mw + upgrade) * transmission_scale, length_km)
 
     if grid_mode == 'fast':
         for from_p, to_p, mw, length_km, kind, cyear, label in FAST_GRID_CORRIDORS:
             if kind != 'new' or not _fast_corridor_active(cyear, year, grid_scheme):
                 continue
-            eff = 1.0 - (length_km / 100 * LINK_LOSS_PER_100KM)
-            n.add("Link", f"{from_p}-{to_p}_NEW", bus0=from_p, bus1=to_p,
-                  p_nom=mw * grid_delivery * transmission_scale, p_min_pu=-1,
-                  marginal_cost=0.0, efficiency=eff, length=length_km)
+            _add_corridor(n, f"{from_p}-{to_p}_NEW", from_p, to_p,
+                          mw * grid_delivery * transmission_scale, length_km)
 
     for p in PROVINCES:
         n.add("Generator", f"loadshed_{p}", bus=p, carrier="load_shedding",
